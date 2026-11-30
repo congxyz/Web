@@ -307,7 +307,7 @@
     // ================= LAPTOP – Apple =================
     {
       cat: 'laptop', name: 'MacBook Air 13"', brand: 'Apple', tag: 'Bestseller',
-      rating: 4.9, reviews: 128, stock: 10, listPrice: 35990000, salePrice: 33690000, src: 'tgdd',
+      rating: 4.9, reviews: 128, stock: 10, listPrice: 29990000, salePrice: 27990000, src: 'tgdd',
       sub: 'Apple M5 10 CPU / 8 GPU · 16GB · 512GB SSD',
       images: ['https://ttcenter.com.vn/uploads/product/qpyjh8ry-2549-macbook-air-m5-13-inch-2026-10cpu-8gpu-16gb-512gb-new.jpg'],
       colors: [['Xanh da trời', '#c9dde8'], C.silver, ['Vàng ánh sao', '#e6dfd3'], ['Đêm xanh thẳm', '#29374a']],
@@ -319,7 +319,7 @@
     },
     {
       cat: 'laptop', name: 'MacBook Pro 14"', brand: 'Apple', tag: 'Pro',
-      rating: 4.9, reviews: 86, stock: 5, listPrice: 49990000, salePrice: null, src: 'tgdd',
+      rating: 4.9, reviews: 86, stock: 5, listPrice: 49990000, salePrice: 45990000, src: 'tgdd',
       sub: 'Apple M4 Pro 12 CPU / 16 GPU · 24GB · 512GB SSD',
       images: ['https://ttcenter.com.vn/uploads/product/5kqgin1j-1887-macbook-pro-14inch-m2-pro-16gb-1tb-like-new.jpg'],
       colors: [C.spaceBlack, C.silver],
@@ -331,7 +331,7 @@
     },
     {
       cat: 'laptop', name: 'MacBook Pro 16"', brand: 'Apple', tag: 'Max',
-      rating: 5, reviews: 42, stock: 3, listPrice: 89990000, salePrice: null, src: 'tgdd',
+      rating: 5, reviews: 42, stock: 3, listPrice: 79990000, salePrice: 74990000, src: 'tgdd',
       sub: 'Apple M4 Max 14 CPU / 32 GPU · 36GB · 1TB SSD',
       images: ['https://ttcenter.com.vn/uploads/product/16lhm5au-505-macbook-pro-16inch-m2-pro-16gb-512gb.jpg'],
       colors: [C.spaceBlack, C.silver],
@@ -345,7 +345,7 @@
     // ================= LAPTOP – Dell =================
     {
       cat: 'laptop', name: 'Dell XPS 13', brand: 'Dell', tag: 'Cao cấp',
-      rating: 4.8, reviews: 86, stock: 8, listPrice: 46290000, salePrice: null, src: 'tgdd',
+      rating: 4.8, reviews: 86, stock: 8, listPrice: 35990000, salePrice: 32990000, src: 'tgdd',
       sub: 'Intel Core 5 320 · 16GB · 512GB SSD · 2.5K cảm ứng',
       images: ['https://ttcenter.com.vn/uploads/product/g6fcd9op-3421-dell-xps-13-dx13260-2026-core-5-320-8gb-512gb-13-4-2-5k-touch-new.jpg'],
       colors: [['Graphite', '#3a3b3f'], C.silver],
@@ -371,7 +371,7 @@
     // ================= LAPTOP – ASUS =================
     {
       cat: 'laptop', name: 'ASUS Zenbook 14 OLED', brand: 'ASUS', tag: 'Màn hình OLED',
-      rating: 4.8, reviews: 94, stock: 6, listPrice: 26690000, salePrice: null, src: 'tgdd',
+      rating: 4.8, reviews: 94, stock: 6, listPrice: 24990000, salePrice: 22990000, src: 'tgdd',
       sub: 'Intel Core Ultra 5 125H · 16GB · 512GB SSD · 3K OLED',
       images: ['https://ttcenter.com.vn/uploads/product/iixmc2wj-1909-asus-zenbook-14-oled-ux3405-2025-ultra-9-285h-ram-32gb-ssd-1tb-14-3k-oled-120hz-new.jpg'],
       colors: [['Ponder Blue', '#2d3a55'], ['Foggy Silver', '#c9cbcf']],
@@ -383,7 +383,7 @@
     },
     {
       cat: 'laptop', name: 'ASUS ROG Zephyrus G14', brand: 'ASUS', tag: 'Gaming',
-      rating: 4.9, reviews: 67, stock: 5, listPrice: 58990000, salePrice: 58290000, src: 'tgdd',
+      rating: 4.9, reviews: 67, stock: 5, listPrice: 42990000, salePrice: 39990000, src: 'tgdd',
       sub: 'Ryzen AI 9 HX 370 · 32GB · 1TB SSD · RTX 5060',
       images: ['https://ttcenter.com.vn/uploads/product/6stqjd69-1267-asus-rog-zephyrus-g14-ga402xv-ryzen-9-7940hs-16gb-512gb-rtx-4060-14-2k-ips-165hz-new.jpg'],
       colors: [['Eclipse Gray', '#3b3d42'], ['Platinum White', '#e6e6e6']],
@@ -397,7 +397,7 @@
     // ================= LAPTOP – Lenovo =================
     {
       cat: 'laptop', name: 'Lenovo Yoga 7 14"', brand: 'Lenovo', tag: '2-in-1',
-      rating: 4.7, reviews: 62, stock: 7, listPrice: 27990000, salePrice: null, src: 'ref',
+      rating: 4.7, reviews: 62, stock: 7, listPrice: 21990000, salePrice: null, src: 'ref',
       sub: 'Intel Core Ultra 7 155H · 16GB · 512GB SSD · OLED cảm ứng',
       images: ['https://ttcenter.com.vn/uploads/product/7ze5katp-2442-lenovo-yoga-7-2-in-1-14iml9-core-ultra-7-155h-32gb-1tb-intel-arc-14-inch-2-8k-wqxga-120hz-new.jpg'],
       colors: [['Storm Grey', '#5c5f66']],
@@ -409,7 +409,7 @@
     },
     {
       cat: 'laptop', name: 'Lenovo ThinkPad X1 Carbon', brand: 'Lenovo', tag: 'Doanh nhân',
-      rating: 4.8, reviews: 41, stock: 6, listPrice: 79390000, salePrice: 77990000, src: 'tgdd',
+      rating: 4.8, reviews: 41, stock: 6, listPrice: 48990000, salePrice: 44990000, src: 'tgdd',
       sub: 'Gen 13 · Intel Core Ultra 7 258V · 32GB · 1TB SSD',
       images: ['https://ttcenter.com.vn/uploads/product/tcdn1i72-2519-lenovo-thinkpad-x1-carbon-gen-13-aura-edition-21ns010jvn-intel-core-ultra-7-258v-32gb-1tb-intel-arc-graphics-14-2-8k-ole.jpg'],
       colors: [['Đen carbon', '#1f2023']],
@@ -423,7 +423,7 @@
     // ================= LAPTOP – HP =================
     {
       cat: 'laptop', name: 'HP Spectre x360 14"', brand: 'HP', tag: 'Premium',
-      rating: 4.8, reviews: 73, stock: 5, listPrice: 56990000, salePrice: 51990000, src: 'ref',
+      rating: 4.8, reviews: 73, stock: 5, listPrice: 37990000, salePrice: null, src: 'ref',
       sub: 'Intel Core Ultra 7 155H · 32GB · 1TB SSD · 2.8K OLED',
       images: ['https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgisDdBLcu8NdOhpCP7nXFbPNOkUjooZq1qaF9eafykw&s=10'],
       colors: [['Nightfall Black', '#24252a'], ['Slate Blue', '#4b5d78']],
