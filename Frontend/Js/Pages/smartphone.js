@@ -241,7 +241,7 @@
     return '<i datalucide="heart" class="lucide lucide-heart" width="24" height="24" stroke-width="1.5" fill="none" stroke="currentColor"></i>';
   }
 
-  function cardHtml(p) {
+   function cardHtml(p) {
     var badge = p.saving ? savingLabel(p.saving) : p.tag;
     var rating = p.rating
       ? '<p class="card__rating"><span class="star">★</span> ' + String(p.rating).replace('.', ',') +
@@ -254,7 +254,7 @@
       '<h3 class="card__name">' + esc(p.name) + '</h3>' +
       '<p class="card__spec">' + esc(p.spec) + '</p>' + rating +
       '<p class="card__price">' + money(p.price) + (p.oldPrice ? ' <del>' + money(p.oldPrice) + '</del>' : '') + '</p>' +
-      '<button class="btn btn--primary btn--block" type="button" data-add><span class="plus">+</span> Thêm vào giỏ</button>' +
+      '<button class="btn btn--primary btn--block" type="button" data-add data-name="' + esc(p.name) + '"><span class="plus">+</span> Thêm vào giỏ</button>' +
       '</article>';
   }
 
@@ -387,8 +387,30 @@
 
       var add = t.closest('[data-add]');
       if (add) {
+        var productName = add.getAttribute('data-name');
+        var product = PRODUCTS.find(function(p) { return p.name === productName; });
+        if (product) {
+          var cart = JSON.parse(localStorage.getItem('cart')) || [];
+          var existing = cart.find(function(item) { return item.name === product.name; });
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            cart.push({
+              name: product.name,
+              spec: product.spec,
+              price: product.price,
+              oldPrice: product.oldPrice || null,
+              img: product.img,
+              stock: product.stock,
+              qty: 1,
+              source: 'smartphone'
+            });
+          }
+          localStorage.setItem('cart', JSON.stringify(cart));
+        }
         var badge = $('cartCount');
-        badge.textContent = (parseInt(badge.textContent, 10) || 0) + 1;
+        var totalQty = (JSON.parse(localStorage.getItem('cart')) || []).reduce(function(s, i) { return s + i.qty; }, 0);
+        if (badge) badge.textContent = totalQty;
         return;
       }
     });

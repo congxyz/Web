@@ -521,3 +521,228 @@ button.page:disabled:hover { border-color: var(--border); color: var(--text-2); 
   flex-shrink: 0;
   color: #059669;
 }
+
+/* ===== Cart Items ===== */
+.cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.cart-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.cart-item:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.cart-item__img {
+  width: 120px;
+  height: 100px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #f4f5f7, #eceef1);
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.cart-item__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+  mix-blend-mode: multiply;
+}
+
+.cart-item__info {
+  flex: 1;
+  min-width: 0;
+}
+.cart-item__name {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.cart-item__spec {
+  font-size: 12px;
+  color: var(--text-2);
+  margin: 0 0 6px;
+}
+.cart-item__stock {
+  font-size: 12px;
+  margin: 0;
+}
+.cart-item__stock .in-stock {
+  color: #059669;
+  font-weight: 500;
+}
+.cart-item__stock .out-stock {
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.cart-item__price {
+  font-size: 18px;
+  font-weight: 600;
+  text-align: right;
+  min-width: 140px;
+  flex-shrink: 0;
+}
+.cart-item__price del {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.cart-item__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 100px;
+  flex-shrink: 0;
+}
+
+/* Quantity controls */
+.qty-control {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background .15s;
+}
+.qty-btn:hover {
+  background: var(--bg-soft);
+}
+.qty-value {
+  width: 36px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  line-height: 32px;
+}
+
+.remove-btn {
+  background: none;
+  border: none;
+  font-size: 12px;
+  color: var(--text-2);
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+}
+.remove-btn:hover {
+  color: #dc2626;
+}
+
+/* Cart empty */
+.cart-empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text-2);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+.cart-empty p {
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+
+/* Promo code */
+.promo-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.promo-code svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+.promo-code input {
+  flex: 1;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+}
+.promo-code input:focus {
+  border-color: var(--primary);
+}
+.promo-code .btn {
+  padding: 0 16px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+/* Continue shopping */
+.continue-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary);
+  margin-top: 8px;
+}
+.continue-link svg {
+  width: 16px;
+  height: 16px;
+}
+.continue-link:hover {
+  color: var(--primary-dark);
+}
+
+/* ===== Cart Layout ===== */
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 30px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+  .cart-item {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .cart-item__price {
+    min-width: auto;
+  }
+  .cart-item__actions {
+    flex-direction: row;
+    min-width: auto;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
