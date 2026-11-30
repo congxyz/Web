@@ -9,48 +9,16 @@
   const thread = $('#thread');
   const chatForm = $('#chatForm');
   const chatInput = $('#chatInput');
-  const cartCount = $('#cartCount');
   const toastEl = $('#toast');
 
   /* ---------- Toast ---------- */
   let toastTimer;
   function toast(msg) {
-    toastEl.textContent = msg;
+    toastEl.textContent = msg;   
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
   }
-
-  /* ---------- Cart ---------- */
-  let cart = parseInt(cartCount.textContent, 10) || 0;
-  function addToCart(name) {
-    cart += 1;
-    cartCount.textContent = cart;
-    cartCount.classList.add('bump');
-    setTimeout(() => cartCount.classList.remove('bump'), 200);
-    toast(name + ' added to cart');
-  }
-  $$('.add-cart').forEach(btn =>
-    btn.addEventListener('click', () => addToCart(btn.dataset.name))
-  );
-  $$('.view-product').forEach(btn =>
-    btn.addEventListener('click', () => toast('Opening ' + btn.dataset.name + '…'))
-  );
-
-  /* ---------- Wishlist ---------- */
-  $('#wishBtn').addEventListener('click', e => {
-    const b = e.currentTarget;
-    b.classList.toggle('liked');
-    toast(b.classList.contains('liked') ? 'Saved to wishlist' : 'Removed from wishlist');
-  });
-
-  /* ---------- ⌘K / Ctrl+K focuses search ---------- */
-  document.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      $('#siteSearch').focus();
-    }
-  });
 
   /* ---------- Chat ---------- */
   const AI_ICON =
@@ -116,24 +84,6 @@
     e.preventDefault();
     send(chatInput.value);
     chatInput.value = '';
-  });
-
-  $$('.followups .option').forEach(b =>
-    b.addEventListener('click', () => send(b.dataset.q))
-  );
-
-  /* Topic chips toggle */
-  $$('.topics .option').forEach(b =>
-    b.addEventListener('click', () => {
-      b.classList.toggle('option-active');
-      b.classList.toggle('option-plain');
-    })
-  );
-
-  /* Floating assistant */
-  $('#fab').addEventListener('click', () => {
-    chatInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => chatInput.focus(), 400);
   });
 
   /* ---------- Sidebar conversations ---------- */
