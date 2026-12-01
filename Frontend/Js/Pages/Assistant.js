@@ -1,3 +1,7 @@
+import { Laptops } from "../../Service/LaptopService.js";
+import { Smartphons } from "../../Service/SmartphoneService.js";
+import { GeminiAPIKey } from "../Config/Url.js";
+
 (function () {
   'use strict';
 
@@ -11,6 +15,9 @@
   const chatInput = $('#chatInput');
   const toastEl = $('#toast');
 
+  const laptopData = JSON.stringify(Laptops, null, 2);
+  const smartphoneData = JSON.stringify(Smartphons, null, 2);
+  var prompt
   /* ---------- Toast ---------- */
   let toastTimer;
   function toast(msg) {
@@ -25,7 +32,7 @@
     '<i class="ico" data-lucide="sparkles" style="width:16px;height:16px"></i>';
 
   function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
   function addUserMsg(text) {
@@ -53,32 +60,63 @@
     }, delay);
   }
 
-  const replies = [
-    [/camera/i,
-      'The iPhone 16 Pro has a 48MP main camera, an ultra-wide and a 5× telephoto. The Galaxy S25 is strong too, but its zoom is less versatile. For travel and everyday photos, the iPhone is the more consistent pick.'],
-    [/256|storage/i,
-      'With cloud storage, 256GB is comfortable for apps, Figma files and a working Lightroom catalog. If you often keep large RAW libraries locally, consider 512GB or an external SSD (~$80–$110).'],
-    [/light|weight/i,
-      'The MacBook Air 13" at 1.24 kg is the lightest on your shortlist. The Zenbook 14 is only slightly heavier at 1.28 kg, so the difference is small in daily carry.'],
-    [/budget|cheap|save|price/i,
-      'To save money, the Zenbook 14 OLED ($999) leaves $200 under your laptop budget. Galaxy S25 ($799) would save another $200 on the phone, but you would lose Apple continuity.'],
-    [/battery/i,
-      'The MacBook Air M4 is known for very long battery life in everyday use. The Zenbook is good too, but OLED at high brightness can drain faster. Both should last a full workday.']
-  ];
+  async function reply(text) {
+    const prompt = `
+        Bạn là AI Assistant của cửa hàng CTT(Cửa hàng bán Laptop và Smartphone).
+        Đây là danh sách sản phẩm laptop hiện có:
+        ${laptopData}
+        Đây là danh sách sản phẩm smartphone hiện có:
+        ${smartphoneData}
+        Hãy sử dụng dữ liệu trên để tư vấn cho khách hàng.
+        Chỉ tư vấn những sản phẩm có trong danh sách.
+        Câu hỏi của khách hàng: ${text}
+    `;
+    const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": GeminiAPIKey
+            },
+            body: JSON.stringify({
+                contents: [
+                    {
+                        parts: [
+                            {
+                                text: prompt
+                            }
+                        ]
+                    }
+                ]
+            })
+        }
+    );
 
-  function reply(text) {
-    const hit = replies.find(r => r[0].test(text));
-    return hit
-      ? hit[1]
-      : 'Good question. Based on your budget, Apple setup and daily carry, I would still start with the MacBook Air 13" and iPhone 16 Pro. Tell me what to refine and I will adjust the shortlist.';
-  }
+    const data = await response.json();
 
-  function send(text) {
+    if (!response.ok) {
+        throw new Error(data.error?.message || "Gemini API error");
+    }
+    return data.candidates[0].content.parts[0].text;
+}
+
+  async function send(text) {
+    console.log("Send");
+
     text = text.trim();
     if (!text) return;
+
     addUserMsg(text);
-    addAiMsg(escapeHtml(reply(text)));
-  }
+
+    try {
+        const answer = await reply(text);
+        addAiMsg(escapeHtml(answer));
+    } catch (error) {
+        console.error("Lỗi AI:", error);
+        addAiMsg("Xin lỗi, AI đang gặp sự cố!");
+    }
+}
 
   chatForm.addEventListener('submit', e => {
     e.preventDefault();
