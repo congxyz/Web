@@ -1,4 +1,12 @@
-var Laptops = [
+var C = {
+    black: ['Đen', '#1f1f22'], white: ['Trắng', '#f3f3f1'], silver: ['Bạc', '#e3e4e6'],
+    spaceBlack: ['Đen không gian', '#2e2e30'], titanGrey: ['Xám titan', '#8a8d91'],
+    cobalt: ['Tím cobalt', '#5b4e8c'], skyBlue: ['Xanh da trời', '#9dc3e6'],
+    green: ['Xanh lá', '#4e6b53'], deepBlue: ['Xanh đậm', '#2f3b55'],
+    orange: ['Cam vũ trụ', '#e36f2c'], iceBlue: ['Băng thanh', '#bfd6e3'], burgundy: ['Đỏ burgundy', '#6e1f2d']
+  };
+
+export var Laptops = [
     // ================= LAPTOP – Apple =================
     {
       cat: 'laptop', name: 'MacBook Air 13"', brand: 'Apple', tag: 'Bestseller',

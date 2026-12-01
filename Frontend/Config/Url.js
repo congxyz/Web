@@ -1,0 +1,1 @@
+export const GeminiAPIKey = "Your_Gemini_API_Key_Here";
