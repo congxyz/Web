@@ -35,7 +35,6 @@
       })
     });
   </script>
-  </script>
 
 </head>
 
@@ -53,9 +52,8 @@
 
      <!-- Hero -->
     <section class="hero">
-      <h1 class="hero__title">Nâng tầm trải nghiệm với những lựa chọn mới.  </h1>
-      <p class="hero__desc"></p>Giỏ hàng của bạn · 
-      <span id="cart-count">1</span> sản phẩm được lựa chọn kỹ lưỡng. </p>
+      <h1 class="hero__title">Nâng tầm trải nghiệm với những lựa chọn mới.</h1>
+      <p class="hero__desc">Giỏ hàng của bạn · <span id="cart-count">0</span> sản phẩm được lựa chọn kỹ lưỡng.</p>
     </section>
 
    <!-- quá trình đặt hàng-->
@@ -73,6 +71,7 @@
         <span class="stepper__number">3</span>
         <span class="stepper__label"><b>Hoàn tất</b></span>
       </li>
+    </ol>
 </section>
 
 <!-- Bố cục giỏ hàng -->
@@ -108,11 +107,63 @@
           </div> <!-- /.cart -->
 
           <!-- Khái quát đơn hàng (cột phải) -->
-          <div class="cart-summary">
+          <aside class="cart-summary">
+            <div class="summary-card">
+              <h2 class="summary-card__title">Tóm tắt đơn hàng</h2>
+              <p class="summary-card__subtitle">
+                <span id="summaryCount">0</span> sản phẩm · Lựa chọn tuyệt vời
+              </p>
 
+              <div class="summary-rows">
+                <div class="summary-row">
+                  <span>Tạm tính</span>
+                  <span class="summary-row__val" id="cartSubtotal">0₫</span>
+                </div>
+                <div class="summary-row">
+                  <span>Vận chuyển</span>
+                  <span class="summary-free" id="cartShipping">Miễn phí</span>
+                </div>
+              </div>
 
-      <!-- banner AI-->
-        <section class="ai-banner">
+              <div class="summary-total">
+                <span class="summary-total__label">Tổng cộng</span>
+                <span class="summary-total__value" id="cartTotal">0₫</span>
+              </div>
+
+              <p class="summary-note">VNĐ · Giá sản phẩm đã bao gồm thuế VAT.</p>
+
+              <a href="./checkout.html" class="btn btn--primary btn--block summary-checkout" id="checkoutBtn">
+                <i data-lucide="arrow-right"></i>
+                <span>Tiếp tục thanh toán</span>
+              </a>
+
+              <div class="summary-security">
+                <i data-lucide="shield-check"></i>
+                <span>Thanh toán an toàn, mã hóa bảo mật</span>
+              </div>
+
+              <div class="summary-payments">
+                <span>VISA</span>
+                <span>Mastercard</span>
+                <span>Apple Pay</span>
+                <span>VNPay</span>
+              </div>
+            </div>
+
+            <div class="summary-assurance">
+              <h4>An tâm mua sắm trọn vẹn.</h4>
+              <ul>
+                <li><i data-lucide="check"></i> Đổi trả dễ dàng trong 30 ngày</li>
+                <li><i data-lucide="check"></i> Bảo hành chính hãng từ nhà sản xuất</li>
+                <li><i data-lucide="check"></i> Hỗ trợ tận tâm bất cứ khi nào bạn cần</li>
+              </ul>
+              <a href="./Assistant.html" class="summary-help-link">Cần hỗ trợ? Liên hệ đội ngũ chúng tôi →</a>
+            </div>
+          </aside> <!-- /.cart-summary -->
+    </div> <!-- /.cart-layout -->
+
+    <!-- Banner AI (đẩy xuống dưới toàn bộ giỏ hàng & tóm tắt đơn hàng) -->
+    <section class="ai-banner">
       <div class="ai-banner__left">
         <span class="ai-banner__icon">
           <i data-lucide="sparkles"></i>
@@ -122,13 +173,11 @@
           <p>Cần hỗ trợ lựa chọn hoặc kiểm tra đơn hàng? Hãy để chuyên gia AI đồng hành cùng bạn.</p>
         </div>
       </div>
-      <button class="btn btn--white">
+      <a href="./Assistant.html" class="btn btn--white">
         <i data-lucide="arrow-right"></i>
         Tư vấn cùng AI
-      </button>
+      </a>
     </section>
-          </div> <!-- /.cart-summary -->
-    </div> <!-- /.cart-layout -->
 </main>
 
  <!-- Footer -->

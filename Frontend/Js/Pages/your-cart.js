@@ -23,11 +23,15 @@
 
   // ---------- Cập nhật số lượng hiển thị ----------
   function updateCartCount(cart) {
-    var totalQty = cart.reduce(function (s, item) { return s + item.qty; }, 0);
+    var totalQty = cart.reduce(function (s, item) { return s + (Number(item.qty) || 0); }, 0);
 
     // Cập nhật số trên trang giỏ hàng
     var countEl = document.getElementById('cart-count');
     if (countEl) countEl.textContent = totalQty;
+
+    // Cập nhật số lượng trong Order Summary
+    var summaryCountEl = document.getElementById('summaryCount');
+    if (summaryCountEl) summaryCountEl.textContent = totalQty;
 
     // Cập nhật badge trên header (nếu có)
     var badge = document.getElementById('cartCount');
@@ -40,7 +44,9 @@
 
   // ---------- Tính tổng tiền ----------
   function calcSubtotal(cart) {
-    return cart.reduce(function (s, item) { return s + item.price * item.qty; }, 0);
+    return cart.reduce(function (s, item) {
+      return s + (Number(item.price) || 0) * (Number(item.qty) || 0);
+    }, 0);
   }
 
   // ---------- Render từng sản phẩm ----------
@@ -86,12 +92,25 @@
       container.innerHTML = cart.map(cartItemHtml).join('');
     }
 
-    // Cập nhật tổng tiền trong summary (nếu có)
+    // Cập nhật tổng tiền trong summary (giá đã bao gồm thuế, miễn phí vận chuyển)
+    var subtotal = calcSubtotal(cart);
+
     var subtotalEl = document.getElementById('cartSubtotal');
-    if (subtotalEl) subtotalEl.textContent = money(calcSubtotal(cart));
+    if (subtotalEl) subtotalEl.textContent = money(subtotal);
+
+    var shippingEl = document.getElementById('cartShipping');
+    if (shippingEl) shippingEl.textContent = cart.length > 0 ? 'Miễn phí' : '—';
 
     var totalEl = document.getElementById('cartTotal');
-    if (totalEl) totalEl.textContent = money(calcSubtotal(cart));
+    if (totalEl) totalEl.textContent = money(subtotal);
+
+    // Bật/tắt nút thanh toán khi giỏ hàng trống
+    var checkoutBtn = document.getElementById('checkoutBtn');
+    if (checkoutBtn) {
+      var isEmpty = cart.length === 0;
+      checkoutBtn.classList.toggle('is-disabled', isEmpty);
+      checkoutBtn.setAttribute('aria-disabled', isEmpty ? 'true' : 'false');
+    }
 
     // Cập nhật số lượng
     updateCartCount(cart);
@@ -143,6 +162,17 @@
         removeItem(index);
       }
     });
+
+    // Chặn chuyển trang thanh toán khi giỏ hàng đang trống
+    var checkoutBtn = document.getElementById('checkoutBtn');
+    if (checkoutBtn) {
+      checkoutBtn.addEventListener('click', function (e) {
+        if (getCart().length === 0) {
+          e.preventDefault();
+          alert('Giỏ hàng của bạn đang trống. Vui lòng thêm sản phẩm trước khi thanh toán.');
+        }
+      });
+    }
   }
 
   // ---------- Stepper: đặt bước 1 (Giỏ hàng) là active ----------
