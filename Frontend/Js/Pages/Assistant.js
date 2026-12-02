@@ -1,6 +1,6 @@
 import { Laptops } from "../../Service/LaptopService.js";
 import { Smartphons } from "../../Service/SmartphoneService.js";
-import { GeminiAPIKey } from "../Config/Url.js";
+import { GeminiAPIKey } from "../../Config/Url.js"; 
 
 (function () {
   'use strict';
