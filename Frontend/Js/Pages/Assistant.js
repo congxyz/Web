@@ -1,6 +1,6 @@
 import { Laptops } from "../../Service/LaptopService.js";
 import { Smartphons } from "../../Service/SmartphoneService.js";
-import { GeminiAPIKey } from "../Config/Url.js";
+import { GeminiAPIKey } from "../../Config/Url.js"; 
 
 (function () {
   'use strict';
@@ -49,7 +49,7 @@ import { GeminiAPIKey } from "../Config/Url.js";
     el.className = 'msg msg-ai';
     el.innerHTML =
       '<div class="avatar">' + AI_ICON + '</div>' +
-      '<div class="bubble"><div class="label grey">TECHZONE AI</div>' +
+      '<div class="bubble"><div class="label grey">CTT AI</div>' +
       '<p><span class="typing"><i></i><i></i><i></i></span></p></div>';
     thread.appendChild(el);
     if (window.lucide) lucide.createIcons();
