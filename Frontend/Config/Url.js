@@ -1,1 +1,1 @@
-export const GeminiAPIKey = "place holder";
+export const GeminiAPIKey = "";
