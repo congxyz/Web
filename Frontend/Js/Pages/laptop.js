@@ -120,6 +120,15 @@
   function unique(arr) { return arr.filter(function (v, i) { return arr.indexOf(v) === i; }); }
   function $(id) { return document.getElementById(id); }
   function money(n) { return n.toLocaleString('vi-VN') + '₫'; }
+  // Tạo mã sản phẩm giống hàm slug() trong productdetail.js (vd: "MacBook Air 13\"" -> "macbook-air-13")
+  function slug(s) {
+    return String(s).toLowerCase()
+      .replace(/"/g, '')
+      .replace(/\+/g, ' plus')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+  function detailUrl(p) { return '/Frontend/Pages/productdetail.html?id=' + slug(p.name); }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -228,8 +237,8 @@
       '<article class="card">' +
       '<div class="card__top"><span class="badge">' + esc(badge) + '</span>' +
       '<button class="wish" type="button" aria-label="Thêm vào yêu thích">' + heartIcon() + '</button></div>' +
-      '<div class="card__img"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" /></div>' +
-      '<h3 class="card__name">' + esc(p.name) + '</h3>' +
+      '<a class="card__img" href="' + detailUrl(p) + '"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" /></a>' +
+      '<h3 class="card__name"><a href="' + detailUrl(p) + '">' + esc(p.name) + '</a></h3>' +
       '<p class="card__spec">' + esc(p.spec) + '</p>' + rating +
       '<p class="card__price">' + money(p.price) + (p.oldPrice ? ' <del>' + money(p.oldPrice) + '</del>' : '') + '</p>' +
       '<button class="btn btn--primary btn--block" type="button" data-add data-name="' + esc(p.name) + '"><span class="plus">+</span> Thêm vào giỏ</button>' +

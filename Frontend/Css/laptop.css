@@ -355,6 +355,8 @@ button.filter-group__title { cursor: pointer; }
 }
 
 .card__name { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+.card__name a:hover { color: var(--primary); }
+a.card__img { cursor: pointer; }
 .card__spec { font-size: 12px; color: var(--text-2); }
 .card__rating { font-size: 12px; color: var(--text-2); margin-bottom: 8px; }
 .star { color: var(--primary); }
