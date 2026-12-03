@@ -27,6 +27,7 @@
         )
       ]).then(function () {
         const script = document.createElement("script");
+        script.type = "module";
         script.src = "/Frontend/Js/Pages/smartphone.js";
         document.body.appendChild(script);
         const script1 = document.createElement("script");
