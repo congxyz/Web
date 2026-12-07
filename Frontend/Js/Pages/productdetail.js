@@ -772,8 +772,27 @@
 
   // ---------- Giỏ hàng ----------
   function addToCart() {
-    var badge = document.querySelector('.cart-count');
-    if (badge) badge.textContent = (parseInt(badge.textContent, 10) || 0) + state.qty;
+          var cart = JSON.parse(localStorage.getItem('cart')) || [];
+          var existing = cart.find(function(item) { return item.name === state.p.name; });
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            cart.push({
+              name: state.p.name,
+              spec: state.p.spec,
+              price: state.p.price,
+              oldPrice: state.p.oldPrice || null,
+              img: state.p.images[0],
+              stock: state.p.stock,
+              qty: state.qty,
+              source: state.p.cat
+            });
+          localStorage.setItem('cart', JSON.stringify(cart));
+        }
+        var badge = $('cartCount');
+        var totalQty = (JSON.parse(localStorage.getItem('cart')) || []).reduce(function(s, i) { return s + i.qty; }, 0);
+        if (badge) { badge.textContent = totalQty; }
+        return;
   }
 
   function selectionText() {
