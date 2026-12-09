@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Đăng nhập tài khoản CTT">
+  <title>Đăng nhập | CTT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/Frontend/Css/Login.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/Frontend/Js/Pages/Login.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <aside class="welcome-panel">
+      <a class="brand" href="#" aria-label="CTT trang chủ">
+        <span class="brand-mark"><i data-lucide="zap"></i></span>
+        <span>CTT</span>
+      </a>
+
+      <section class="brand-message">
+        <h1>Công nghệ trong tầm tay bạn.</h1>
+        <p>Khám phá những sản phẩm công nghệ mới nhất với trải nghiệm mua sắm đơn giản, an toàn và tiện lợi.</p>
+      </section>
+
+      <section class="featured-card" aria-label="Sản phẩm nổi bật">
+        <div class="featured-laptop">
+          <img src="https://images.unsplash.com/photo-151 laptop" alt="Laptop nổi bật"
+               onerror="this.style.display='none'">
+          <div class="laptop-fallback"><i data-lucide="laptop"></i><span>MacBook Air</span></div>
+        </div>
+        <div class="product-pair">
+          <div class="phone-image">
+            <img src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=400&q=85" alt="Điện thoại thông minh"
+                 onerror="this.style.display='none'">
+            <i data-lucide="smartphone"></i>
+          </div>
+          <div class="pair-copy">
+            <span class="status"><span class="status-dot"></span> FEATURED TECHNOLOGY</span>
+            <h2>Thiết bị thông minh</h2>
+            <p>Lựa chọn công nghệ phù hợp cho công việc và cuộc sống của bạn.</p>
+          </div>
+        </div>
+      </section>
+
+      <p class="side-reassurance"><i data-lucide="shield-check"></i> Sản phẩm chính hãng · Thanh toán an toàn · Hỗ trợ tận tâm</p>
+    </aside>
+
+    <section class="auth-panel">
+      <div class="top-link"><a href="../index.html"><i data-lucide="arrow-left"></i> Quay lại cửa hàng</a></div>
+
+      <div class="auth-content">
+        <header class="login-intro">
+          <h2>Chào mừng trở lại!</h2>
+          <p>Đăng nhập để tiếp tục trải nghiệm tại CTT.</p>
+        </header>
+
+        <div class="social-login">
+          <button class="social-button" type="button" data-provider="Google">
+            <span class="google-mark">G</span> Tiếp tục với Google
+          </button>
+          <button class="social-button" type="button" data-provider="Apple">
+            <i data-lucide="apple"></i> Apple
+          </button>
+        </div>
+
+        <div class="divider"><span></span><p>HOẶC ĐĂNG NHẬP BẰNG EMAIL</p><span></span></div>
+
+        <form id="login-form" novalidate>
+          <div class="form-fields">
+            <div class="form-field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+              <small class="field-error" id="email-error"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="password">Mật khẩu</label>
+              <div class="password-wrap">
+                <input id="password" name="password" type="password" placeholder="Nhập mật khẩu của bạn" autocomplete="current-password" required minlength="6">
+                <button class="toggle-password" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+              <small class="field-error" id="password-error"></small>
+            </div>
+          </div>
+
+          <div class="login-options">
+            <label class="remember"><input type="checkbox" id="remember" checked><span class="custom-check"><i data-lucide="check"></i></span> Ghi nhớ đăng nhập</label>
+            <a href="#" id="forgot-link">Quên mật khẩu?</a>
+          </div>
+
+          <button class="submit-button" type="submit">Đăng nhập <i data-lucide="arrow-right"></i></button>
+          <p class="signup-text">Bạn chưa có tài khoản? <a href="/Frontend/Pages/Register.html">Đăng ký ngay</a></p>
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="security-note"><i data-lucide="lock-keyhole"></i><p>Thông tin của bạn được bảo vệ bằng công nghệ mã hóa và các tiêu chuẩn bảo mật hiện đại.</p></div>
+        <p class="copyright">© 2026 CTT. All rights reserved.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

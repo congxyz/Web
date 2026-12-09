@@ -1,0 +1,122 @@
+/* CTT - Trang đăng ký | Phát triển từ thông số CSS Figma */
+:root {
+  --primary: #2878D0;
+  --primary-dark: #1f66b4;
+  --pale-blue: #EAF4FF;
+  --border: #E4EAF1;
+  --heading: #202938;
+  --muted: #64748B;
+  --surface: #FFFFFF;
+  --success: #238064;
+  font-family: 'Inter', sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--heading); background: var(--surface); }
+button, input { font: inherit; }
+a { color: inherit; text-decoration: none; }
+.page { width: min(100%, 1440px); min-height: 908px; margin: 0 auto; display: flex; }
+.welcome-panel {
+  width: 42.73%; min-height: 908px; padding: 48px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 36px;
+  background: var(--pale-blue);
+}
+.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 21px; font-weight: 800; letter-spacing: -.5px; }
+.brand-mark { width: 30px; height: 30px; display: grid; place-items: center; color: white; background: var(--primary); border-radius: 8px; }
+.brand-mark svg { width: 19px; height: 19px; }
+.brand-message { width: 100%; max-width: 374px; padding-top: 48px; display: flex; flex-direction: column; gap: 16px; }
+.brand-message h1 { margin: 0; font-size: 38px; line-height: 1.5; font-weight: 400; letter-spacing: -.9px; }
+.brand-message p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.featured-card { width: 100%; max-width: 374px; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: white; border-radius: 24px; }
+.featured-laptop { height: 210px; position: relative; overflow: hidden; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(145deg,#f5f8fc,#e6edf5); }
+.featured-laptop img { width: 100%; height: 100%; object-fit: cover; }
+.laptop-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #52718f; font-size: 13px; }
+.laptop-fallback svg { width: 70px; height: 70px; stroke-width: 1.1; }
+.product-pair { display: flex; align-items: center; gap: 16px; min-height: 130px; }
+.phone-image { flex: 0 0 100px; height: 130px; overflow: hidden; position: relative; display: grid; place-items: center; border-radius: 12px; background: #f1f4f8; }
+.phone-image img { width: 100%; height: 100%; object-fit: cover; }
+.phone-image > svg { position: absolute; width: 42px; height: 42px; color: #9aa9b9; }
+.pair-copy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; color: var(--primary); background: var(--pale-blue); border-radius: 7px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+.pair-copy h2 { margin: 0; font-size: 17px; line-height: 1.5; font-weight: 600; }
+.pair-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.side-reassurance { margin: auto 0 0; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.side-reassurance svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--primary); }
+
+.auth-panel { flex: 1; min-width: 0; padding: 36px clamp(32px, 5vw, 72px) 40px; display: flex; flex-direction: column; gap: 40px; }
+.top-link { width: 100%; display: flex; justify-content: flex-end; }
+.top-link a { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.top-link a svg { width: 14px; height: 14px; }
+.auth-content { width: 100%; max-width: 486px; margin: 0 auto; }
+.register-intro { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.register-intro h2 { margin: 0; font-size: 34px; line-height: 1.5; font-weight: 400; letter-spacing: -.7px; }
+.register-intro p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.social-register { display: flex; gap: 12px; }
+.social-button { min-width: 0; flex: 1; height: 46px; display: flex; justify-content: center; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 12px; background: white; color: var(--heading); font-size: 12px; font-weight: 500; cursor: pointer; transition: border-color .2s, background .2s; }
+.social-button:hover { border-color: #b7cce2; background: #fbfdff; }
+.social-button svg { width: 18px; height: 18px; }
+.google-mark { color: var(--primary); font-size: 17px; font-weight: 700; }
+.divider { display: flex; align-items: center; gap: 16px; margin: 20px 0; }
+.divider span { height: 1px; flex: 1; background: var(--border); }
+.divider p { margin: 0; color: var(--muted); font-size: 10px; white-space: nowrap; }
+.form-fields { display: flex; flex-direction: column; gap: 13px; }
+.name-row { display: flex; gap: 12px; }
+.form-field { min-width: 0; display: flex; flex: 1; flex-direction: column; gap: 7px; }
+.form-field > label { color: var(--heading); font-size: 12px; font-weight: 500; }
+.form-field input { width: 100%; height: 44px; padding: 0 14px; outline: none; border: 1px solid var(--border); border-radius: 12px; background: white; color: var(--heading); font-size: 13px; transition: border-color .2s, box-shadow .2s; }
+.form-field input::placeholder { color: #9aa6b5; }
+.form-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(40,120,208,.1); }
+.form-field input.invalid { border-color: #dc5454; }
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 48px; }
+.toggle-password { position: absolute; top: 0; right: 4px; width: 40px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.toggle-password svg { width: 17px; height: 17px; }
+.field-error { min-height: 0; color: #d14343; font-size: 10px; line-height: 1.35; }
+.field-error:empty { display: none; }
+.password-strength { display: flex; gap: 5px; height: 3px; }
+.password-strength span { flex: 1; border-radius: 3px; background: var(--border); transition: background .2s; }
+.password-strength span.active { background: var(--success); }
+.strength-label { color: var(--muted); font-size: 10px; }
+.strength-label.strong { color: var(--success); }
+.agreements { display: flex; flex-direction: column; gap: 11px; margin: 16px 0; }
+.check-row { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 11px; line-height: 1.5; cursor: pointer; }
+.check-row input { position: absolute; opacity: 0; pointer-events: none; }
+.custom-check { width: 16px; height: 16px; flex: 0 0 16px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 4px; background: white; color: transparent; }
+.custom-check svg { width: 11px; height: 11px; }
+.check-row input:checked + .custom-check { border-color: var(--primary); background: var(--primary); color: white; }
+.check-row input:focus-visible + .custom-check { outline: 3px solid rgba(40,120,208,.2); }
+.check-row a { color: var(--primary); font-weight: 500; }
+.check-row a:hover { text-decoration: underline; }
+.submit-button { width: 100%; height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--primary); border-radius: 12px; background: var(--primary); color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s, transform .2s; }
+.submit-button:hover { background: var(--primary-dark); }
+.submit-button:active { transform: translateY(1px); }
+.submit-button svg { width: 18px; height: 18px; }
+.signin-text { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
+.signin-text a { color: var(--primary); font-size: 12px; font-weight: 600; }
+.signin-text a:hover { text-decoration: underline; }
+.form-message { min-height: 0; margin: 9px 0 0; text-align: center; color: var(--success); font-size: 11px; }
+.copyright { margin: 22px 0 0; color: var(--muted); text-align: center; font-size: 10px; }
+
+@media (min-width: 1100px) {
+  .auth-content { padding-top: 2px; }
+}
+@media (max-width: 1050px) {
+  .welcome-panel { width: 40%; padding: 36px; }
+  .brand-message h1 { font-size: 32px; }
+  .auth-panel { padding-right: 36px; padding-left: 36px; }
+}
+@media (max-width: 780px) {
+  .page { min-height: 100vh; }
+  .welcome-panel { display: none; }
+  .auth-panel { min-height: 100vh; padding: 28px 24px 32px; }
+  .auth-content { padding-top: 20px; }
+}
+@media (max-width: 480px) {
+  .auth-panel { padding: 22px 18px 28px; gap: 28px; }
+  .register-intro h2 { font-size: 29px; }
+  .social-register { flex-direction: column; }
+  .social-button { flex: none; width: 100%; }
+  .divider { gap: 10px; }
+  .divider p { font-size: 9px; }
+  .name-row { flex-direction: column; gap: 13px; }
+}
