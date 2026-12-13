@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Quản lý tài khoản và theo dõi đơn hàng của bạn tại CTTSHOP." />
+  <title>Tài khoản &amp; Đơn hàng | CTTSHOP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../Css/my-account.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="../Js/Components/Components.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) lucide.createIcons();
+      const loadSafe = (selector, path) =>
+        typeof loadComponent === "function"
+          ? loadComponent(selector, path).catch(() => {})
+          : Promise.resolve();
+
+      Promise.all([
+        loadSafe("#header", "./Components/Header.html"),
+        loadSafe("#aifloating", "./Components/AIFloating.html")
+      ]).finally(function () {
+        const script1 = document.createElement("script");
+        script1.src = "../Js/Components/Header.js";
+        document.body.appendChild(script1);
+
+        const script = document.createElement("script");
+        script.src = "../Js/Pages/my-account.js";
+        document.body.appendChild(script);
+      });
+    });
+  </script>
+</head>
+
+<body>
+  <!-- Header & AI Floating (dùng chung toàn dự án) -->
+  <header>
+    <div id="header"></div>
+    <div id="aifloating"></div>
+  </header>
+
+  <!-- Nội dung chính: Customer account -->
+  <main class="account-page">
+    <!-- Breadcrumb -->
+    <nav class="account-breadcrumb" aria-label="Đường dẫn">
+      <a href="../index.html">Trang chủ</a>
+      <span>/</span>
+      <span class="account-breadcrumb__current" id="breadcrumbSection">Tài khoản &amp; Đơn hàng</span>
+    </nav>
+
+    <!-- Page introduction -->
+    <section class="account-intro">
+      <h1 class="account-intro__title">Tài khoản của tôi</h1>
+      <p class="account-intro__desc">
+        Theo dõi tiến trình đơn hàng, quản lý thông tin cá nhân, địa chỉ giao hàng và sản phẩm yêu thích của bạn.
+      </p>
+    </section>
+
+    <!-- Account layout (2 cột: Sidebar trái 248px + Nội dung phải 1028px) -->
+    <div class="account-layout">
+
+      <!-- Account navigation -->
+      <aside class="account-nav" aria-label="Điều hướng tài khoản">
+        <div class="customer-profile">
+          <div class="customer-avatar" id="sidebarAvatar" aria-hidden="true">MA</div>
+          <div class="customer-identity">
+            <span class="customer-identity__name" id="sidebarName">Nguyễn Minh Anh</span>
+            <span class="customer-identity__email" id="sidebarEmail">minhanh@gmail.com</span>
+          </div>
+        </div>
+
+        <div class="account-divider"></div>
+
+        <nav class="account-destinations" role="tablist" aria-label="Mục tài khoản">
+          <button type="button" class="account-destination active" data-section="orders" role="tab" aria-selected="true">
+            <i data-lucide="shopping-bag"></i>
+            <span>Đơn hàng của tôi</span>
+          </button>
+
+          <button type="button" class="account-destination" data-section="profile" role="tab" aria-selected="false">
+            <i data-lucide="user-round"></i>
+            <span>Thông tin cá nhân</span>
+          </button>
+
+          <button type="button" class="account-destination" data-section="addresses" role="tab" aria-selected="false">
+            <i data-lucide="map-pin"></i>
+            <span>Sổ địa chỉ</span>
+          </button>
+
+          <button type="button" class="account-destination" data-section="wishlist" role="tab" aria-selected="false">
+            <i data-lucide="heart"></i>
+            <span>Sản phẩm yêu thích</span>
+          </button>
+
+          <button type="button" class="account-destination" data-section="security" role="tab" aria-selected="false">
+            <i data-lucide="shield-check"></i>
+            <span>Bảo mật &amp; đăng nhập</span>
+          </button>
+        </nav>
+
+        <div class="account-divider"></div>
+
+        <button type="button" class="account-signout" id="signOutBtn">
+          Đăng xuất
+        </button>
+      </aside>
+
+      <!-- Cột phải: Nội dung theo mục đang chọn -->
+      <div class="account-content">
+
+        <!-- ================= SECTION 1: ĐƠN HÀNG CỦA TÔI ================= -->
+        <section class="account-panel" id="panel-orders" data-panel="orders" role="tabpanel">
+          <div class="order-controls">
+            <h2 class="section-heading">Đơn hàng của tôi</h2>
+            <label class="order-filter" aria-label="Lọc trạng thái đơn hàng">
+              <select id="orderStatusFilter">
+                <option value="all">Tất cả</option>
+                <option value="shipping">Đang giao</option>
+                <option value="delivered">Đã giao</option>
+                <option value="processing">Đang xử lý</option>
+                <option value="cancelled">Đã hủy</option>
+              </select>
+              <i data-lucide="chevron-down" class="order-filter__icon" aria-hidden="true"></i>
+            </label>
+          </div>
+
+          <!-- Danh sách đơn hàng (render bởi my-account.js) -->
+          <div class="orders-list" id="ordersList"></div>
+
+          <!-- Customer care -->
+          <div class="customer-care">
+            <i data-lucide="headphones" class="customer-care__icon" aria-hidden="true"></i>
+            <div class="customer-care__copy">
+              <h3>Cần hỗ trợ về đơn hàng của bạn?</h3>
+              <p>Đội ngũ chăm sóc khách hàng và trợ lý AI của CTTSHOP luôn sẵn sàng hỗ trợ đổi trả, bảo hành hoặc tra cứu vận đơn.</p>
+            </div>
+            <a href="./Assistant.html" class="account-action-btn">
+              <span>Liên hệ</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- ================= SECTION 2: THÔNG TIN CÁ NHÂN ================= -->
+        <section class="account-panel" id="panel-profile" data-panel="profile" role="tabpanel" hidden>
+          <div class="order-controls">
+            <h2 class="section-heading">Thông tin cá nhân</h2>
+          </div>
+
+          <div class="account-stats" id="accountStats"></div>
+
+          <form class="account-card" id="profileForm" novalidate>
+            <div class="account-card__head">
+              <h3>Hồ sơ khách hàng</h3>
+              <p>Thông tin này được dùng để cá nhân hóa trải nghiệm và tự động điền khi thanh toán.</p>
+            </div>
+
+            <div class="account-divider"></div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="profileName">Họ và tên</label>
+                <input type="text" id="profileName" name="fullName" required placeholder="Nguyễn Minh Anh" />
+              </div>
+              <div class="form-field">
+                <label for="profileEmail">Địa chỉ email</label>
+                <input type="email" id="profileEmail" name="email" required placeholder="minhanh@gmail.com" />
+              </div>
+              <div class="form-field">
+                <label for="profilePhone">Số điện thoại</label>
+                <input type="tel" id="profilePhone" name="phone" placeholder="0912 345 678" />
+              </div>
+              <div class="form-field">
+                <label for="profileBirthday">Ngày sinh</label>
+                <input type="date" id="profileBirthday" name="birthday" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="profileGender">Giới tính</label>
+              <select id="profileGender" name="gender">
+                <option value="Nữ">Nữ</option>
+                <option value="Nam">Nam</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+
+            <div class="account-card__actions">
+              <button type="submit" class="account-btn-primary">
+                <i data-lucide="check"></i>
+                <span>Lưu thay đổi</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ================= SECTION 3: SỔ ĐỊA CHỈ ================= -->
+        <section class="account-panel" id="panel-addresses" data-panel="addresses" role="tabpanel" hidden>
+          <div class="order-controls">
+            <h2 class="section-heading">Sổ địa chỉ</h2>
+            <button type="button" class="account-action-btn" id="toggleAddressFormBtn">
+              <i data-lucide="plus"></i>
+              <span>Thêm địa chỉ mới</span>
+            </button>
+          </div>
+
+          <form class="account-card" id="addressForm" hidden novalidate>
+            <div class="account-card__head">
+              <h3>Thêm địa chỉ giao hàng</h3>
+              <p>Địa chỉ sẽ được lưu để bạn chọn nhanh trong các lần mua sắm tiếp theo.</p>
+            </div>
+
+            <div class="account-divider"></div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="addrLabel">Nhãn địa chỉ</label>
+                <input type="text" id="addrLabel" placeholder="Ví dụ: Nhà riêng, Văn phòng" required />
+              </div>
+              <div class="form-field">
+                <label for="addrRecipient">Người nhận</label>
+                <input type="text" id="addrRecipient" placeholder="Nguyễn Minh Anh" required />
+              </div>
+              <div class="form-field">
+                <label for="addrPhone">Số điện thoại</label>
+                <input type="tel" id="addrPhone" placeholder="0912 345 678" required />
+              </div>
+              <div class="form-field">
+                <label for="addrFull">Địa chỉ chi tiết</label>
+                <input type="text" id="addrFull" placeholder="Số 125 Đường Lê Lợi, Phường Bến Thành, TP. Hồ Chí Minh" required />
+              </div>
+            </div>
+
+            <label class="account-checkbox">
+              <input type="checkbox" id="addrDefault" />
+              <span>Đặt làm địa chỉ giao hàng mặc định</span>
+            </label>
+
+            <div class="account-card__actions">
+              <button type="submit" class="account-btn-primary">Lưu địa chỉ</button>
+              <button type="button" class="account-action-btn" id="cancelAddressFormBtn">Hủy</button>
+            </div>
+          </form>
+
+          <div class="address-list" id="addressList"></div>
+        </section>
+
+        <!-- ================= SECTION 4: SẢN PHẨM YÊU THÍCH ================= -->
+        <section class="account-panel" id="panel-wishlist" data-panel="wishlist" role="tabpanel" hidden>
+          <div class="order-controls">
+            <h2 class="section-heading">Sản phẩm yêu thích</h2>
+            <a href="./laptop.html" class="account-action-btn">
+              <i data-lucide="arrow-right"></i>
+              <span>Khám phá thêm</span>
+            </a>
+          </div>
+
+          <div class="wishlist-grid" id="wishlistGrid"></div>
+        </section>
+
+        <!-- ================= SECTION 5: BẢO MẬT & ĐĂNG NHẬP ================= -->
+        <section class="account-panel" id="panel-security" data-panel="security" role="tabpanel" hidden>
+          <div class="order-controls">
+            <h2 class="section-heading">Bảo mật &amp; đăng nhập</h2>
+          </div>
+
+          <form class="account-card" id="passwordForm" novalidate>
+            <div class="account-card__head">
+              <h3>Đổi mật khẩu</h3>
+              <p>Sử dụng mật khẩu từ 8 ký tự trở lên gồm chữ hoa, chữ thường và chữ số để bảo vệ tài khoản.</p>
+            </div>
+
+            <div class="account-divider"></div>
+
+            <div class="form-field">
+              <label for="currentPassword">Mật khẩu hiện tại</label>
+              <input type="password" id="currentPassword" placeholder="Nhập mật khẩu hiện tại" required />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="newPassword">Mật khẩu mới</label>
+                <input type="password" id="newPassword" placeholder="Ít nhất 8 ký tự" required minlength="8" />
+              </div>
+              <div class="form-field">
+                <label for="confirmNewPassword">Xác nhận mật khẩu mới</label>
+                <input type="password" id="confirmNewPassword" placeholder="Nhập lại mật khẩu mới" required minlength="8" />
+              </div>
+            </div>
+
+            <div class="account-card__actions">
+              <button type="submit" class="account-btn-primary">
+                <i data-lucide="lock"></i>
+                <span>Cập nhật mật khẩu</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="account-card">
+            <div class="account-card__head">
+              <h3>Tùy chọn bảo mật &amp; thông báo</h3>
+              <p>Kiểm soát cảnh báo đăng nhập và thông báo trạng thái đơn hàng.</p>
+            </div>
+
+            <div class="account-divider"></div>
+
+            <div class="security-switches" id="securitySwitches">
+              <label class="switch-row">
+                <div>
+                  <strong>Xác thực hai lớp (2FA) qua email</strong>
+                  <span>Yêu cầu mã OTP khi đăng nhập trên thiết bị lạ.</span>
+                </div>
+                <input type="checkbox" data-pref="twoFactor" checked />
+                <span class="switch-slider" aria-hidden="true"></span>
+              </label>
+
+              <label class="switch-row">
+                <div>
+                  <strong>Thông báo tiến trình đơn hàng</strong>
+                  <span>Nhận email cập nhật khi đơn hàng xuất kho và đang giao.</span>
+                </div>
+                <input type="checkbox" data-pref="orderAlerts" checked />
+                <span class="switch-slider" aria-hidden="true"></span>
+              </label>
+
+              <label class="switch-row">
+                <div>
+                  <strong>Ưu đãi độc quyền thành viên CTTSHOP</strong>
+                  <span>Nhận mã giảm giá và tin ra mắt sản phẩm mới định kỳ.</span>
+                </div>
+                <input type="checkbox" data-pref="promoEmails" />
+                <span class="switch-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Store footer -->
+  <footer class="store-footer">
+    <div class="store-footer__inner">
+      <span>© 2026 CTTSHOP · Công nghệ được chọn lọc kỹ lưỡng.</span>
+      <ul class="store-footer__links">
+        <li><a href="./Assistant.html">Trợ giúp</a></li>
+        <li><a href="#">Vận chuyển &amp; đổi trả</a></li>
+        <li><a href="#">Quyền riêng tư</a></li>
+        <li><a href="#">Điều khoản</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Modal chi tiết / theo dõi đơn hàng -->
+  <div class="account-modal" id="orderModal" hidden role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div class="account-modal__backdrop" data-close-modal></div>
+    <div class="account-modal__dialog">
+      <div class="account-modal__head">
+        <div>
+          <h3 id="orderModalTitle">Chi tiết đơn hàng</h3>
+          <p id="orderModalSubtitle"></p>
+        </div>
+        <button type="button" class="account-modal__close" data-close-modal aria-label="Đóng">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="account-modal__body" id="orderModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal xác nhận đăng xuất -->
+  <div class="account-modal" id="signOutModal" hidden role="dialog" aria-modal="true" aria-labelledby="signOutModalTitle">
+    <div class="account-modal__backdrop" data-close-signout></div>
+    <div class="account-modal__dialog account-modal__dialog--sm">
+      <div class="account-modal__head">
+        <div>
+          <h3 id="signOutModalTitle">Đăng xuất khỏi CTTSHOP?</h3>
+          <p>Bạn có thể đăng nhập lại bất cứ lúc nào để theo dõi đơn hàng.</p>
+        </div>
+        <button type="button" class="account-modal__close" data-close-signout aria-label="Đóng">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="account-modal__footer">
+        <button type="button" class="account-action-btn" data-close-signout>Ở lại</button>
+        <a href="./Login.html" class="account-btn-primary" id="confirmSignOutBtn">Đăng xuất</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div class="account-toast" id="accountToast" role="status" aria-live="polite"></div>
+</body>
+
+</html>

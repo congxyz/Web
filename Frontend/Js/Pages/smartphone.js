@@ -247,8 +247,7 @@
       ? '<p class="card__rating"><span class="star">★</span> ' + String(p.rating).replace('.', ',') +
       ' (' + p.reviews.toLocaleString('vi-VN') + ')</p>'
       : '<p class="card__rating card__rating--empty">Chưa có đánh giá</p>';
-    return '<a href="/Frontend/Pages/productdetail.html?id=' + esc(p.name) + '">' +
-      '<article class="card">' +
+    return '<article class="card">' +
       '<div class="card__top"><span class="badge">' + esc(badge) + '</span>' +
       '<button class="wish" type="button" aria-label="Thêm vào yêu thích">' + heartIcon() + '</button></div>' +
       '<div class="card__img"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" /></div>' +
@@ -256,8 +255,7 @@
       '<p class="card__spec">' + esc(p.spec) + '</p>' + rating +
       '<p class="card__price">' + money(p.price) + (p.oldPrice ? ' <del>' + money(p.oldPrice) + '</del>' : '') + '</p>' +
       '<button class="btn btn--primary btn--block" type="button" data-add data-name="' + esc(p.name) + '"><span class="plus">+</span> Thêm vào giỏ</button>' +
-      '</article>' +
-      '</a>';
+      '</article>';
   }
 
   function pageList(total, current) {
