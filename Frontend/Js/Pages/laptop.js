@@ -3,16 +3,16 @@
  * Giá: VND
  * Ảnh: placeholder, sẽ thay bằng ảnh thật sau
  */
-(function () {
+(() => {
   'use strict';
 
-  var PAGE_SIZE = 6;
+  const PAGE_SIZE = 6;
 
-  var RAM_OPTIONS = ['8GB', '16GB', '32GB', '64GB'];
-  var STORAGE_OPTIONS = ['256GB', '512GB', '1TB', '2TB'];
-  var SIZE_OPTIONS = ['13-14', '15-16', '17+'];
+  const RAM_OPTIONS = ['8GB', '16GB', '32GB', '64GB'];
+  const STORAGE_OPTIONS = ['256GB', '512GB', '1TB', '2TB'];
+  const SIZE_OPTIONS = ['13-14', '15-16', '17+'];
 
-  var PRODUCTS = [
+  const PRODUCTS = [
     // ---------- Apple ----------
     {
       name: 'MacBook Air 13"', brand: 'Apple', ram: '16GB', storage: '256GB', size: '13-14',
@@ -92,23 +92,23 @@
   ];
 
   // Chuẩn hoá dữ liệu
-  PRODUCTS.forEach(function (p, i) {
+  PRODUCTS.forEach((p, i) => {
     p.order = i;
     p.inStock = p.stock > 0;
-    var hasSale = p.salePrice && p.listPrice - p.salePrice >= 500000;
+    const hasSale = p.salePrice && p.listPrice - p.salePrice >= 500000;
     p.price = hasSale ? p.salePrice : p.listPrice;
     p.oldPrice = hasSale ? p.listPrice : null;
     p.saving = hasSale ? p.listPrice - p.salePrice : 0;
   });
 
   // Khoảng giá
-  var prices = PRODUCTS.map(function (p) { return p.price; });
-  var PRICE_MIN = Math.min.apply(null, prices);
-  var PRICE_MAX = Math.max.apply(null, prices);
+  const prices = PRODUCTS.map((p) => p.price);
+  const PRICE_MIN = Math.min(...prices);
+  const PRICE_MAX = Math.max(...prices);
 
-  var BRANDS = unique(PRODUCTS.map(function (p) { return p.brand; }));
+  const BRANDS = [...new Set(PRODUCTS.map((p) => p.brand))];
 
-  var state;
+  let state;
   function defaultState() {
     return {
       brand: [], ram: [], storage: [], size: [], availability: [],
@@ -117,100 +117,105 @@
   }
 
   // ---------- Tiện ích ----------
-  function unique(arr) { return arr.filter(function (v, i) { return arr.indexOf(v) === i; }); }
-  function $(id) { return document.getElementById(id); }
-  function money(n) { return n.toLocaleString('vi-VN') + '₫'; }
+  const $ = (id) => document.getElementById(id);
+  const money = (n) => `${n.toLocaleString('vi-VN')}₫`;
+
   function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
   }
+
   function toggle(list, v) {
-    var i = list.indexOf(v);
-    if (i >= 0) list.splice(i, 1); else list.push(v);
+    const i = list.indexOf(v);
+    if (i >= 0) list.splice(i, 1);
+    else list.push(v);
   }
+
   function savingLabel(n) {
-    var m = n / 1000000;
-    return 'Giảm ' + (m >= 1 ? (Math.round(m * 10) / 10).toString().replace('.', ',') + ' triệu' : money(n));
+    const m = n / 1000000;
+    return `Giảm ${m >= 1 ? `${String(Math.round(m * 10) / 10).replace('.', ',')} triệu` : money(n)}`;
   }
 
   // ---------- Lọc & sắp xếp ----------
   function matches(p) {
-    if (state.brand.length && state.brand.indexOf(p.brand) < 0) return false;
-    if (state.ram.length && state.ram.indexOf(p.ram) < 0) return false;
-    if (state.storage.length && state.storage.indexOf(p.storage) < 0) return false;
-    if (state.size.length && state.size.indexOf(p.size) < 0) return false;
-    if (state.availability.indexOf('instock') >= 0 && !p.inStock) return false;
-    if (state.availability.indexOf('onsale') >= 0 && !p.saving) return false;
+    if (state.brand.length && !state.brand.includes(p.brand)) return false;
+    if (state.ram.length && !state.ram.includes(p.ram)) return false;
+    if (state.storage.length && !state.storage.includes(p.storage)) return false;
+    if (state.size.length && !state.size.includes(p.size)) return false;
+    if (state.availability.includes('instock') && !p.inStock) return false;
+    if (state.availability.includes('onsale') && !p.saving) return false;
     if (p.price < state.min || p.price > state.max) return false;
-    if (state.q && p.name.toLowerCase().indexOf(state.q) < 0 && p.brand.toLowerCase().indexOf(state.q) < 0) return false;
+    if (state.q && !p.name.toLowerCase().includes(state.q) && !p.brand.toLowerCase().includes(state.q)) return false;
     return true;
   }
 
   function sorted(list) {
-    var out = list.slice();
-    var by = {
-      featured: function (a, b) { return a.order - b.order; },
-      'price-asc': function (a, b) { return a.price - b.price; },
-      'price-desc': function (a, b) { return b.price - a.price; },
-      rating: function (a, b) { return (b.rating || 0) - (a.rating || 0) || b.reviews - a.reviews; }
+    const out = [...list];
+    const by = {
+      featured: (a, b) => a.order - b.order,
+      'price-asc': (a, b) => a.price - b.price,
+      'price-desc': (a, b) => b.price - a.price,
+      rating: (a, b) => (b.rating || 0) - (a.rating || 0) || b.reviews - a.reviews
     };
     return out.sort(by[state.sort]);
   }
 
   // ---------- Hiển thị bộ lọc ----------
   function checkHtml(group, value, label, count, checked) {
-    return '<label class="check"><input type="checkbox" data-group="' + group + '" value="' + esc(value) + '"' +
-      (checked ? ' checked' : '') + ' /><span class="box"></span>' + esc(label) + '<em>' + count + '</em></label>';
+    return `<label class="check"><input type="checkbox" data-group="${group}" value="${esc(value)}"${checked ? ' checked' : ''} /><span class="box"></span>${esc(label)}<em>${count}</em></label>`;
   }
 
   function renderFilters() {
-    $('filter-brand').innerHTML = BRANDS.map(function (b) {
-      var c = PRODUCTS.filter(function (p) { return p.brand === b; }).length;
-      return checkHtml('brand', b, b, c, state.brand.indexOf(b) >= 0);
+    $('filter-brand').innerHTML = BRANDS.map((b) => {
+      const c = PRODUCTS.filter((p) => p.brand === b).length;
+      return checkHtml('brand', b, b, c, state.brand.includes(b));
     }).join('');
 
-    $('filter-RAM').innerHTML = RAM_OPTIONS.map(function (r) {
-      var c = PRODUCTS.filter(function (p) { return p.ram === r; }).length;
-      return checkHtml('ram', r, r, c, state.ram.indexOf(r) >= 0);
+    $('filter-RAM').innerHTML = RAM_OPTIONS.map((r) => {
+      const c = PRODUCTS.filter((p) => p.ram === r).length;
+      return checkHtml('ram', r, r, c, state.ram.includes(r));
     }).join('');
 
-    $('filter-storage').innerHTML = STORAGE_OPTIONS.map(function (s) {
-      var c = PRODUCTS.filter(function (p) { return p.storage === s; }).length;
-      return checkHtml('storage', s, s, c, state.storage.indexOf(s) >= 0);
+    $('filter-storage').innerHTML = STORAGE_OPTIONS.map((s) => {
+      const c = PRODUCTS.filter((p) => p.storage === s).length;
+      return checkHtml('storage', s, s, c, state.storage.includes(s));
     }).join('');
 
-    $('filter-size').innerHTML = SIZE_OPTIONS.map(function (sz) {
-      var label = { '13-14': '13–14 inch', '15-16': '15–16 inch', '17+': '17 inch+' }[sz];
-      var c = PRODUCTS.filter(function (p) { return p.size === sz; }).length;
-      return checkHtml('size', sz, label, c, state.size.indexOf(sz) >= 0);
+    const sizeLabels = { '13-14': '13–14 inch', '15-16': '15–16 inch', '17+': '17 inch+' };
+    $('filter-size').innerHTML = SIZE_OPTIONS.map((sz) => {
+      const c = PRODUCTS.filter((p) => p.size === sz).length;
+      return checkHtml('size', sz, sizeLabels[sz], c, state.size.includes(sz));
     }).join('');
 
-    var AVAIL = [
+    const AVAIL = [
       { value: 'instock', label: 'Còn hàng' },
       { value: 'onsale', label: 'Đang giảm giá' }
     ];
-    $('filter-availability').innerHTML = AVAIL.map(function (a) {
-      var c = PRODUCTS.filter(function (p) { return a.value === 'instock' ? p.inStock : p.saving > 0; }).length;
-      return checkHtml('availability', a.value, a.label, c, state.availability.indexOf(a.value) >= 0);
+    $('filter-availability').innerHTML = AVAIL.map((a) => {
+      const c = PRODUCTS.filter((p) => (a.value === 'instock' ? p.inStock : p.saving > 0)).length;
+      return checkHtml('availability', a.value, a.label, c, state.availability.includes(a.value));
     }).join('');
   }
 
   function renderPriceControls() {
-    var rMin = $('rangeMin'), rMax = $('rangeMax');
-    [rMin, rMax].forEach(function (r) {
-      r.min = PRICE_MIN; r.max = PRICE_MAX; r.step = 500000;
+    const rMin = $('rangeMin');
+    const rMax = $('rangeMax');
+    [rMin, rMax].forEach((r) => {
+      r.min = PRICE_MIN;
+      r.max = PRICE_MAX;
+      r.step = 500000;
     });
     rMin.value = state.min;
     rMax.value = state.max;
     $('priceMinInput').value = state.min.toLocaleString('vi-VN');
     $('priceMaxInput').value = state.max.toLocaleString('vi-VN');
-    var span = PRICE_MAX - PRICE_MIN || 1;
-    var left = ((state.min - PRICE_MIN) / span) * 100;
-    var right = ((state.max - PRICE_MIN) / span) * 100;
-    var fill = $('rangeFill');
-    fill.style.left = left + '%';
-    fill.style.width = (right - left) + '%';
+    const span = PRICE_MAX - PRICE_MIN || 1;
+    const left = ((state.min - PRICE_MIN) / span) * 100;
+    const right = ((state.max - PRICE_MIN) / span) * 100;
+    const fill = $('rangeFill');
+    fill.style.left = `${left}%`;
+    fill.style.width = `${right - left}%`;
   }
 
   // ---------- Hiển thị sản phẩm ----------
@@ -219,27 +224,31 @@
   }
 
   function cardHtml(p) {
-    var badge = p.saving ? savingLabel(p.saving) : p.tag;
-    var rating = p.rating
-      ? '<p class="card__rating"><span class="star">★</span> ' + String(p.rating).replace('.', ',') +
-      ' (' + p.reviews.toLocaleString('vi-VN') + ')</p>'
+    const badge = p.saving ? savingLabel(p.saving) : p.tag;
+    const rating = p.rating
+      ? `<p class="card__rating"><span class="star">★</span> ${String(p.rating).replace('.', ',')} (${p.reviews.toLocaleString('vi-VN')})</p>`
       : '<p class="card__rating card__rating--empty">Chưa có đánh giá</p>';
-    return '<a href="/Frontend/Pages/productdetail.html?id=' + esc(p.name) + '">' +
-      '<article class="card">' +
-      '<div class="card__top"><span class="badge">' + esc(badge) + '</span>' +
-      '<button class="wish" type="button" aria-label="Thêm vào yêu thích">' + heartIcon() + '</button></div>' +
-      '<div class="card__img"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" /></div>' +
-      '<h3 class="card__name">' + esc(p.name) + '</h3>' +
-      '<p class="card__spec">' + esc(p.spec) + '</p>' + rating +
-      '<p class="card__price">' + money(p.price) + (p.oldPrice ? ' <del>' + money(p.oldPrice) + '</del>' : '') + '</p>' +
-      '<button class="btn btn--primary btn--block" type="button" data-add data-name="' + esc(p.name) + '"><span class="plus">+</span> Thêm vào giỏ</button>' +
-      '</article>' +
-      '</a>';
+
+    return `
+      <a href="/Frontend/Pages/productdetail.html?id=${esc(p.name)}">
+        <article class="card">
+          <div class="card__top">
+            <span class="badge">${esc(badge)}</span>
+            <button class="wish" type="button" aria-label="Thêm vào yêu thích">${heartIcon()}</button>
+          </div>
+          <div class="card__img"><img src="${p.img}" alt="${esc(p.name)}" loading="lazy" /></div>
+          <h3 class="card__name">${esc(p.name)}</h3>
+          <p class="card__spec">${esc(p.spec)}</p>
+          ${rating}
+          <p class="card__price">${money(p.price)}${p.oldPrice ? ` <del>${money(p.oldPrice)}</del>` : ''}</p>
+          <button class="btn btn--primary btn--block" type="button" data-add data-name="${esc(p.name)}"><span class="plus">+</span> Thêm vào giỏ</button>
+        </article>
+      </a>`;
   }
 
   function pageList(total, current) {
-    var pages = [];
-    for (var i = 1; i <= total; i++) {
+    const pages = [];
+    for (let i = 1; i <= total; i++) {
       if (i === 1 || i === total || Math.abs(i - current) <= 1) pages.push(i);
       else if (pages[pages.length - 1] !== '…') pages.push('…');
     }
@@ -247,33 +256,31 @@
   }
 
   function renderChips() {
-    var chips = ['<span class="chip chip--static">Tất cả laptop</span>'];
-    var labels = { availability: function (v) { return v === 'instock' ? 'Còn hàng' : 'Đang giảm giá'; } };
-    ['brand', 'ram', 'storage', 'size', 'availability'].forEach(function (g) {
-      state[g].forEach(function (v) {
-        var label = labels[g] ? labels[g](v) : v;
-        chips.push('<span class="chip">' + esc(label) + ' <button type="button" data-chip-group="' + g +
-          '" data-chip-value="' + esc(v) + '" aria-label="Bỏ lọc ' + esc(label) + '">&times;</button></span>');
+    const chips = ['<span class="chip chip--static">Tất cả laptop</span>'];
+    const labels = { availability: (v) => (v === 'instock' ? 'Còn hàng' : 'Đang giảm giá') };
+    ['brand', 'ram', 'storage', 'size', 'availability'].forEach((g) => {
+      state[g].forEach((v) => {
+        const label = labels[g] ? labels[g](v) : v;
+        chips.push(`<span class="chip">${esc(label)} <button type="button" data-chip-group="${g}" data-chip-value="${esc(v)}" aria-label="Bỏ lọc ${esc(label)}">&times;</button></span>`);
       });
     });
     if (state.min !== PRICE_MIN || state.max !== PRICE_MAX) {
-      chips.push('<span class="chip">' + money(state.min) + ' – ' + money(state.max) +
-        ' <button type="button" data-chip-group="price" aria-label="Bỏ lọc giá">&times;</button></span>');
+      chips.push(`<span class="chip">${money(state.min)} – ${money(state.max)} <button type="button" data-chip-group="price" aria-label="Bỏ lọc giá">&times;</button></span>`);
     }
     if (chips.length > 1) chips.push('<a href="#" class="link-muted" id="clearAll">Xóa tất cả</a>');
     $('chips').innerHTML = chips.join('');
   }
 
   function render() {
-    var result = sorted(PRODUCTS.filter(matches));
-    var total = result.length;
-    var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const result = sorted(PRODUCTS.filter(matches));
+    const total = result.length;
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     if (state.page > pages) state.page = pages;
-    var start = (state.page - 1) * PAGE_SIZE;
-    var slice = result.slice(start, start + PAGE_SIZE);
+    const start = (state.page - 1) * PAGE_SIZE;
+    const slice = result.slice(start, start + PAGE_SIZE);
 
     $('resultCount').textContent = total
-      ? 'Hiển thị ' + slice.length + ' trong ' + total + ' laptop'
+      ? `Hiển thị ${slice.length} trong ${total} laptop`
       : 'Không có laptop phù hợp';
 
     $('productGrid').innerHTML = total
@@ -281,60 +288,64 @@
       : '<div class="empty">Không tìm thấy sản phẩm phù hợp. Hãy thử thay đổi bộ lọc.</div>';
 
     $('pagination').innerHTML = total > PAGE_SIZE
-      ? '<button class="page page--arrow" data-page="' + (state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + ' aria-label="Trang trước">&lsaquo;</button>' +
-      pageList(pages, state.page).map(function (n) {
-        return n === '…'
-          ? '<span class="page page--dots">…</span>'
-          : '<button class="page' + (n === state.page ? ' active' : '') + '" data-page="' + n + '">' + n + '</button>';
-      }).join('') +
-      '<button class="page page--arrow" data-page="' + (state.page + 1) + '"' + (state.page === pages ? ' disabled' : '') + ' aria-label="Trang sau">&rsaquo;</button>'
+      ? `<button class="page page--arrow" data-page="${state.page - 1}"${state.page === 1 ? ' disabled' : ''} aria-label="Trang trước">&lsaquo;</button>` +
+        pageList(pages, state.page).map((n) => (
+          n === '…'
+            ? '<span class="page page--dots">…</span>'
+            : `<button class="page${n === state.page ? ' active' : ''}" data-page="${n}">${n}</button>`
+        )).join('') +
+        `<button class="page page--arrow" data-page="${state.page + 1}"${state.page === pages ? ' disabled' : ''} aria-label="Trang sau">&rsaquo;</button>`
       : '';
 
     $('pageInfo').textContent = total
-      ? 'Hiển thị ' + (start + 1) + '–' + (start + slice.length) + ' trong ' + total + ' laptop'
+      ? `Hiển thị ${start + 1}–${start + slice.length} trong ${total} laptop`
       : '';
 
     renderChips();
     renderPriceControls();
 
     // Re-initialize Lucide icons for newly rendered cards
-    if (window.lucide) { lucide.createIcons(); }
+    if (window.lucide) lucide.createIcons();
   }
 
-  function refresh(resetPage) {
+  function refresh(resetPage = true) {
     if (resetPage !== false) state.page = 1;
     renderFilters();
     render();
   }
 
   // ---------- Sự kiện ----------
-  function parseMoney(str) { return parseInt(String(str).replace(/\D/g, ''), 10); }
+  const parseMoney = (str) => parseInt(String(str).replace(/\D/g, ''), 10);
 
   function bind() {
-    document.addEventListener('change', function (e) {
-      var t = e.target;
+    document.addEventListener('change', (e) => {
+      const t = e.target;
       if (t.matches('.check input')) {
         toggle(state[t.dataset.group], t.value);
         refresh();
       }
     });
 
-    document.addEventListener('click', function (e) {
-      var t = e.target;
+    document.addEventListener('click', (e) => {
+      const t = e.target;
 
       // Collapse/expand filter groups
-      var title = t.closest('.filter-group__title');
+      const title = t.closest('.filter-group__title');
       if (title && title.tagName === 'BUTTON') {
         title.parentNode.classList.toggle('collapsed');
         return;
       }
 
       // Remove chip
-      var chip = t.closest('[data-chip-group]');
+      const chip = t.closest('[data-chip-group]');
       if (chip) {
-        var g = chip.dataset.chipGroup;
-        if (g === 'price') { state.min = PRICE_MIN; state.max = PRICE_MAX; }
-        else toggle(state[g], chip.dataset.chipValue);
+        const g = chip.dataset.chipGroup;
+        if (g === 'price') {
+          state.min = PRICE_MIN;
+          state.max = PRICE_MAX;
+        } else {
+          toggle(state[g], chip.dataset.chipValue);
+        }
         refresh();
         return;
       }
@@ -342,10 +353,11 @@
       // Clear all
       if (t.id === 'clearAll') {
         e.preventDefault();
-        var keepSort = state.sort, keepQ = state.q;
+        const { sort: keepSort, q: keepQ } = state;
         state = defaultState();
         state.availability = [];
-        state.sort = keepSort; state.q = keepQ;
+        state.sort = keepSort;
+        state.q = keepQ;
         refresh();
         return;
       }
@@ -360,7 +372,7 @@
       }
 
       // Pagination
-      var page = t.closest('[data-page]');
+      const page = t.closest('[data-page]');
       if (page && !page.disabled) {
         state.page = parseInt(page.dataset.page, 10);
         render();
@@ -369,18 +381,22 @@
       }
 
       // Wishlist
-      var wish = t.closest('.wish');
-      if (wish) { e.preventDefault(); wish.classList.toggle('active'); return; }
+      const wish = t.closest('.wish');
+      if (wish) {
+        e.preventDefault();
+        wish.classList.toggle('active');
+        return;
+      }
 
       // Add to cart
-      var add = t.closest('[data-add]');
+      const add = t.closest('[data-add]');
       if (add) {
         e.preventDefault();
-        var productName = add.getAttribute('data-name');
-        var product = PRODUCTS.find(function(p) { return p.name === productName; });
+        const productName = add.getAttribute('data-name');
+        const product = PRODUCTS.find((p) => p.name === productName);
         if (product) {
-          var cart = JSON.parse(localStorage.getItem('cart')) || [];
-          var existing = cart.find(function(item) { return item.name === product.name; });
+          const cart = JSON.parse(localStorage.getItem('cart')) || [];
+          const existing = cart.find((item) => item.name === product.name);
           if (existing) {
             existing.qty += 1;
           } else {
@@ -397,21 +413,21 @@
           }
           localStorage.setItem('cart', JSON.stringify(cart));
         }
-        var badge = $('cartCount');
-        var totalQty = (JSON.parse(localStorage.getItem('cart')) || []).reduce(function(s, i) { return s + i.qty; }, 0);
-        if (badge) { badge.textContent = totalQty; }
-        return;
+        const badge = $('cartCount');
+        const totalQty = (JSON.parse(localStorage.getItem('cart')) || []).reduce((s, i) => s + i.qty, 0);
+        if (badge) badge.textContent = totalQty;
       }
     });
 
-    $('sortSelect').addEventListener('change', function (e) {
+    $('sortSelect').addEventListener('change', (e) => {
       state.sort = e.target.value;
       refresh();
     });
 
     // Price range sliders
     function onRange() {
-      var a = parseInt($('rangeMin').value, 10), b = parseInt($('rangeMax').value, 10);
+      const a = parseInt($('rangeMin').value, 10);
+      const b = parseInt($('rangeMax').value, 10);
       state.min = Math.min(a, b);
       state.max = Math.max(a, b);
       state.page = 1;
@@ -422,7 +438,8 @@
 
     // Price inputs
     function onPriceInput() {
-      var a = parseMoney($('priceMinInput').value), b = parseMoney($('priceMaxInput').value);
+      let a = parseMoney($('priceMinInput').value);
+      let b = parseMoney($('priceMaxInput').value);
       if (isNaN(a)) a = PRICE_MIN;
       if (isNaN(b)) b = PRICE_MAX;
       a = Math.max(PRICE_MIN, Math.min(PRICE_MAX, a));

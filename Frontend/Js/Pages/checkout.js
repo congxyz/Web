@@ -1,21 +1,23 @@
 /* CTTSHOP – Trang Thanh toán (Giai đoạn 2):
  * - Đọc & quản lý trực tiếp giỏ hàng từ localStorage ở cột phải
  * - Tính tổng tiền theo phương thức giao hàng (Tiêu chuẩn miễn phí / Hỏa tốc 50.000₫)
- * - Chuyển đổi phương thức thanh toán (Visa/Mastercard, Tài khoản ngân hàng liên kết, COD)
+ * - Chuyển đổi phương thức thanh toán (Mastercard/Quốc tế: Visa & PayPal, Tài khoản ngân hàng, COD)
+ * - Chọn địa chỉ sau sáp nhập 2025 (34 Tỉnh/Thành -> Quận/Huyện lọc khu vực -> Phường/Xã mới)
  * - Kiểm tra hợp lệ thông tin & hoàn tất đặt hàng
  */
-(function () {
+(() => {
   'use strict';
 
-  var EXPRESS_FEE = 50000;
-  var selectedDelivery = 'standard';
-  var selectedPayment = 'card';
-  var selectedCardSubMethod = 'visa'; // 'visa' | 'paypal'
+  const EXPRESS_FEE = 50000;
+  let selectedDelivery = 'standard';
+  let selectedPayment = 'card';
+  let selectedCardSubMethod = 'visa'; // 'visa' | 'paypal'
+
   // API v2 (Provinces Open API): dữ liệu 34 Tỉnh/Thành sau sáp nhập 2025
-  var LOCATION_API_V2 = 'https://provinces.open-api.vn/api/v2';
+  const LOCATION_API_V2 = 'https://provinces.open-api.vn/api/v2';
 
   // Nhóm Quận / Huyện để lọc nhanh các Phường / Xã MỚI sau sáp nhập 2025
-  var MERGED_DISTRICT_GROUPS = {
+  const MERGED_DISTRICT_GROUPS = {
     'hà nội': [
       { id: 'hn-lb', name: 'Quận Long Biên', wards: ['Phường Bồ Đề', 'Phường Long Biên', 'Phường Phúc Lợi', 'Phường Việt Hưng'] },
       { id: 'hn-hk', name: 'Quận Hoàn Kiếm', wards: ['Phường Cửa Nam', 'Phường Hoàn Kiếm', 'Phường Hồng Hà'] },
@@ -87,8 +89,8 @@
   };
 
   // Dữ liệu dự phòng 34 Tỉnh/Thành sau sáp nhập (tự dùng nếu mất mạng hoặc API tạm gián đoạn)
-  var FALLBACK_PROVINCES_V2 = [
-    { code: 1, name: 'Thành phố Hà Nội', wards: ['Phường Ba Đình', 'Phường Bạch Mai', 'Phường Bồ Đề', 'Phường Cầu Giấy', 'Phường Cửa Nam', 'Phường Đống Đa', 'Phường Giảng Võ', 'Phường Hà Đông', 'Phường Hai Bà Trưng', 'Phường Hoàn Kiếm', 'Phường Hoàng Mai', 'Phường Khương Đình', 'Phường Kim Liên', 'Phường Láng', 'Phường Long Biên', 'Phường Nghĩa Đô', 'Phường Ô Chợ Dừa', 'Phường Tây Hồ', 'Phường Thanh Xuân', 'Phường Từ Liêm', 'Phường Vĩnh Tuy', 'Phường Yên Hòa', 'Xã Đông Anh', 'Xã Gia Lâm'] },
+  const FALLBACK_PROVINCES_V2 = [
+    { code: 1, name: 'Thành phố Hà Nội', wards: ['Phường Ba Đình', 'Phường Bạch Mai', 'Phường Bồ Đề', 'Phường Cầu Giấy', 'Phường Cửa Nam', 'Phường Đống Đa', 'Phường Giảng Võ', 'Phường Hà Đông', 'Phường Hai Bà Trưng', 'Phường Hoàn Kiếm', 'Phường Hoàng Mai', 'Phường Khương Đình', 'Phường Kim Liên', 'Phường Láng', 'Phường Long Biên', 'Phường Nghĩa Đô', 'Phường Ô Chợ Dừa', 'Phường Phúc Lợi', 'Phường Tây Hồ', 'Phường Thanh Xuân', 'Phường Từ Liêm', 'Phường Việt Hưng', 'Phường Vĩnh Tuy', 'Phường Yên Hòa', 'Xã Đông Anh', 'Xã Gia Lâm'] },
     { code: 79, name: 'Thành phố Hồ Chí Minh', wards: ['Phường An Khánh', 'Phường Bến Thành', 'Phường Bình Thạnh', 'Phường Cầu Ông Lãnh', 'Phường Chợ Lớn', 'Phường Dĩ An', 'Phường Gò Vấp', 'Phường Hòa Hưng', 'Phường Phú Mỹ Hưng', 'Phường Phú Nhuận', 'Phường Sài Gòn', 'Phường Tân Bình', 'Phường Tân Định', 'Phường Thủ Dầu Một', 'Phường Thủ Đức', 'Phường Thuận An', 'Phường Vũng Tàu', 'Phường Xuân Hòa', 'Đặc khu Côn Đảo'] },
     { code: 31, name: 'Thành phố Hải Phòng', wards: ['Phường An Biên', 'Phường Chí Linh', 'Phường Gia Viên', 'Phường Hải An', 'Phường Hải Dương', 'Phường Hồng Bàng', 'Phường Kiến An', 'Phường Lê Chân', 'Phường Ngô Quyền', 'Phường Thủy Nguyên', 'Đặc khu Cát Hải', 'Đặc khu Bạch Long Vĩ'] },
     { code: 48, name: 'Thành phố Đà Nẵng', wards: ['Phường An Hải', 'Phường Cẩm Lệ', 'Phường Hải Châu', 'Phường Hòa Cường', 'Phường Hội An', 'Phường Liên Chiểu', 'Phường Ngũ Hành Sơn', 'Phường Sơn Trà', 'Phường Tam Kỳ', 'Phường Thanh Khê', 'Đặc khu Hoàng Sa'] },
@@ -124,28 +126,23 @@
     { code: 86, name: 'Tỉnh Vĩnh Long', wards: ['Phường Bến Tre', 'Phường Long Châu', 'Phường Trà Vinh', 'Phường Vĩnh Long'] }
   ];
 
-  var useFallbackLocations = false;
-  var wardsByProvinceCache = {};
+  let useFallbackLocations = false;
+  const wardsByProvinceCache = {};
 
   // ---------- Tiện ích ----------
-  function $(id) {
-    return document.getElementById(id);
-  }
-
-  function money(n) {
-    return (Number(n) || 0).toLocaleString('vi-VN') + '₫';
-  }
+  const $ = (id) => document.getElementById(id);
+  const money = (n) => `${(Number(n) || 0).toLocaleString('vi-VN')}₫`;
 
   function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
   }
 
   function getCart() {
     try {
       return JSON.parse(localStorage.getItem('cart')) || [];
-    } catch (err) {
+    } catch {
       return [];
     }
   }
@@ -154,17 +151,11 @@
     localStorage.setItem('cart', JSON.stringify(cart));
   }
 
-  function calcSubtotal(cart) {
-    return cart.reduce(function (sum, item) {
-      return sum + (Number(item.price) || 0) * (Number(item.qty) || 0);
-    }, 0);
-  }
+  const calcSubtotal = (cart) =>
+    cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
 
-  function calcQty(cart) {
-    return cart.reduce(function (sum, item) {
-      return sum + (Number(item.qty) || 0);
-    }, 0);
-  }
+  const calcQty = (cart) =>
+    cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
 
   function getShippingFee(cart) {
     if (cart.length === 0) return 0;
@@ -172,73 +163,72 @@
   }
 
   function updateHeaderCartBadge(totalQty) {
-    document.querySelectorAll('#cartCount, .cart-count').forEach(function (el) {
+    document.querySelectorAll('#cartCount, .cart-count').forEach((el) => {
       el.textContent = totalQty;
     });
   }
 
   // ---------- Render danh sách sản phẩm & tổng quan ở cột phải ----------
   function orderItemHtml(item, index) {
-    var lineTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
-    return (
-      '<div class="order-item" data-index="' + index + '">' +
-      '  <div class="order-item__img">' +
-      '    <img src="' + esc(item.img) + '" alt="' + esc(item.name) + '" />' +
-      '  </div>' +
-      '  <div class="order-item__body">' +
-      '    <div class="order-item__top">' +
-      '      <span class="order-item__name">' + esc(item.name) + '</span>' +
-      '      <button type="button" class="order-item__remove" data-action="remove" data-index="' + index + '" aria-label="Xóa ' + esc(item.name) + '">' +
-      '        <i data-lucide="x"></i>' +
-      '      </button>' +
-      '    </div>' +
-      '    <p class="order-item__spec">' + esc(item.spec || '') + '</p>' +
-      '    <div class="order-item__bottom">' +
-      '      <div class="mini-qty" aria-label="Số lượng">' +
-      '        <button type="button" data-action="decrease" data-index="' + index + '">−</button>' +
-      '        <span>' + (Number(item.qty) || 1) + '</span>' +
-      '        <button type="button" data-action="increase" data-index="' + index + '">+</button>' +
-      '      </div>' +
-      '      <span class="order-item__price">' + money(lineTotal) + '</span>' +
-      '    </div>' +
-      '  </div>' +
-      '</div>'
-    );
+    const lineTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+    return `
+      <div class="order-item" data-index="${index}">
+        <div class="order-item__img">
+          <img src="${esc(item.img)}" alt="${esc(item.name)}" />
+        </div>
+        <div class="order-item__body">
+          <div class="order-item__top">
+            <span class="order-item__name">${esc(item.name)}</span>
+            <button type="button" class="order-item__remove" data-action="remove" data-index="${index}" aria-label="Xóa ${esc(item.name)}">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <p class="order-item__spec">${esc(item.spec || '')}</p>
+          <div class="order-item__bottom">
+            <div class="mini-qty" aria-label="Số lượng">
+              <button type="button" data-action="decrease" data-index="${index}">−</button>
+              <span>${Number(item.qty) || 1}</span>
+              <button type="button" data-action="increase" data-index="${index}">+</button>
+            </div>
+            <span class="order-item__price">${money(lineTotal)}</span>
+          </div>
+        </div>
+      </div>`;
   }
 
   function renderOrderSidebar() {
-    var cart = getCart();
-    var listEl = $('checkoutOrderItems');
-    var totalQty = calcQty(cart);
-    var subtotal = calcSubtotal(cart);
-    var shippingFee = getShippingFee(cart);
-    var grandTotal = subtotal + shippingFee;
+    const cart = getCart();
+    const listEl = $('checkoutOrderItems');
+    const totalQty = calcQty(cart);
+    const subtotal = calcSubtotal(cart);
+    const shippingFee = getShippingFee(cart);
+    const grandTotal = subtotal + shippingFee;
 
     if (listEl) {
       if (cart.length === 0) {
-        listEl.innerHTML =
-          '<div class="order-empty">' +
-          '  <p>Giỏ hàng của bạn đang trống.</p>' +
-          '  <a href="./laptop.html">← Quay lại chọn sản phẩm</a>' +
-          '</div>';
+        listEl.innerHTML = `
+          <div class="order-empty">
+            <p>Giỏ hàng của bạn đang trống.</p>
+            <a href="./laptop.html">← Quay lại chọn sản phẩm</a>
+          </div>`;
       } else {
         listEl.innerHTML = cart.map(orderItemHtml).join('');
       }
     }
 
-    var countEl = $('summaryCount');
+    const countEl = $('summaryCount');
     if (countEl) countEl.textContent = totalQty;
 
-    var subtotalEl = $('checkoutSubtotal');
+    const subtotalEl = $('checkoutSubtotal');
     if (subtotalEl) subtotalEl.textContent = money(subtotal);
 
-    var shippingLabelEl = $('shippingLabel');
+    const shippingLabelEl = $('shippingLabel');
     if (shippingLabelEl) {
       shippingLabelEl.textContent =
         selectedDelivery === 'express' ? 'Vận chuyển (Hỏa tốc)' : 'Vận chuyển (Tiêu chuẩn)';
     }
 
-    var shippingEl = $('checkoutShipping');
+    const shippingEl = $('checkoutShipping');
     if (shippingEl) {
       if (cart.length === 0) {
         shippingEl.textContent = '—';
@@ -252,17 +242,17 @@
       }
     }
 
-    var totalEl = $('checkoutTotal');
+    const totalEl = $('checkoutTotal');
     if (totalEl) totalEl.textContent = money(grandTotal);
 
-    var placeBtn = $('placeOrderBtn');
-    var placeLabel = $('placeOrderLabel');
+    const placeBtn = $('placeOrderBtn');
+    const placeLabel = $('placeOrderLabel');
     if (placeLabel) {
       placeLabel.textContent =
-        cart.length > 0 ? 'Đặt hàng · ' + money(grandTotal) : 'Giỏ hàng đang trống';
+        cart.length > 0 ? `Đặt hàng · ${money(grandTotal)}` : 'Giỏ hàng đang trống';
     }
     if (placeBtn) {
-      var isEmpty = cart.length === 0;
+      const isEmpty = cart.length === 0;
       placeBtn.classList.toggle('is-disabled', isEmpty);
       placeBtn.disabled = isEmpty;
     }
@@ -273,7 +263,7 @@
 
   // ---------- Thao tác nhanh giỏ hàng ngay bên cột phải ----------
   function changeQty(index, delta) {
-    var cart = getCart();
+    const cart = getCart();
     if (!cart[index]) return;
     cart[index].qty = Math.max(1, (Number(cart[index].qty) || 1) + delta);
     saveCart(cart);
@@ -281,7 +271,7 @@
   }
 
   function removeItem(index) {
-    var cart = getCart();
+    const cart = getCart();
     cart.splice(index, 1);
     saveCart(cart);
     renderOrderSidebar();
@@ -290,35 +280,35 @@
   // ---------- Chọn địa chỉ sau sáp nhập (34 Tỉnh/TP -> Quận/Huyện lọc khu vực -> Phường/Xã mới) ----------
   function populateSelect(selectEl, items, placeholder) {
     if (!selectEl) return;
-    var html = '<option value="">' + esc(placeholder) + '</option>';
-    items.forEach(function (item) {
-      var val = typeof item === 'string' ? item : (item.code != null ? item.code : item.id);
-      var label = typeof item === 'string' ? item : item.name;
-      html += '<option value="' + esc(val) + '">' + esc(label) + '</option>';
+    let html = `<option value="">${esc(placeholder)}</option>`;
+    items.forEach((item) => {
+      const val = typeof item === 'string' ? item : (item.code ?? item.id);
+      const label = typeof item === 'string' ? item : item.name;
+      html += `<option value="${esc(val)}">${esc(label)}</option>`;
     });
     selectEl.innerHTML = html;
   }
 
   function sortByViName(items) {
-    return items.slice().sort(function (a, b) {
-      var nameA = typeof a === 'string' ? a : (a.name || '');
-      var nameB = typeof b === 'string' ? b : (b.name || '');
+    return [...items].sort((a, b) => {
+      const nameA = typeof a === 'string' ? a : (a.name || '');
+      const nameB = typeof b === 'string' ? b : (b.name || '');
       return nameA.localeCompare(nameB, 'vi');
     });
   }
 
   function getSelectedLabel(selectId) {
-    var el = $(selectId);
+    const el = $(selectId);
     if (!el || !el.value) return '';
-    var opt = el.options[el.selectedIndex];
+    const opt = el.options[el.selectedIndex];
     return opt ? opt.textContent.trim() : el.value;
   }
 
   function findDistrictGroupsByProvinceName(provinceName) {
-    var lower = String(provinceName || '').toLowerCase();
-    var keys = Object.keys(MERGED_DISTRICT_GROUPS);
-    for (var i = 0; i < keys.length; i++) {
-      if (lower.indexOf(keys[i]) >= 0) {
+    const lower = String(provinceName || '').toLowerCase();
+    const keys = Object.keys(MERGED_DISTRICT_GROUPS);
+    for (let i = 0; i < keys.length; i++) {
+      if (lower.includes(keys[i])) {
         return MERGED_DISTRICT_GROUPS[keys[i]];
       }
     }
@@ -326,8 +316,8 @@
   }
 
   function resetDistrictAndWard() {
-    var distEl = $('district');
-    var wardEl = $('ward');
+    const distEl = $('district');
+    const wardEl = $('ward');
     if (distEl) {
       populateSelect(distEl, [], 'Chọn Quận / Huyện');
       distEl.disabled = true;
@@ -338,40 +328,41 @@
     }
   }
 
-  function loadProvinces() {
-    var cityEl = $('city');
+  async function loadProvinces() {
+    const cityEl = $('city');
     if (!cityEl) return;
 
     populateSelect(cityEl, [], 'Đang tải 34 Tỉnh / Thành phố...');
     cityEl.disabled = true;
 
-    fetch(LOCATION_API_V2 + '/p/')
-      .then(function (res) {
-        if (!res.ok) throw new Error('API v2 error');
-        return res.json();
-      })
-      .then(function (data) {
-        if (!Array.isArray(data) || data.length === 0) throw new Error('Empty');
-        useFallbackLocations = false;
-        populateSelect(cityEl, data, 'Chọn Tỉnh / Thành phố');
-        cityEl.disabled = false;
-      })
-      .catch(function () {
-        useFallbackLocations = true;
-        populateSelect(cityEl, FALLBACK_PROVINCES_V2, 'Chọn Tỉnh / Thành phố');
-        cityEl.disabled = false;
-      });
+    try {
+      const res = await fetch(`${LOCATION_API_V2}/p/`);
+      if (!res.ok) throw new Error('API v2 error');
+      const data = await res.json();
+      if (!Array.isArray(data) || data.length === 0) throw new Error('Empty');
+      useFallbackLocations = false;
+      populateSelect(cityEl, data, 'Chọn Tỉnh / Thành phố');
+    } catch {
+      useFallbackLocations = true;
+      populateSelect(cityEl, FALLBACK_PROVINCES_V2, 'Chọn Tỉnh / Thành phố');
+    } finally {
+      cityEl.disabled = false;
+    }
   }
 
-  function loadAllProvinceWards(provinceCode) {
-    var wardEl = $('ward');
+  async function loadAllProvinceWards(provinceCode) {
+    const wardEl = $('ward');
     if (!wardEl) return;
 
-    if (useFallbackLocations) {
-      var prov = FALLBACK_PROVINCES_V2.find(function (p) { return String(p.code) === String(provinceCode); });
-      var fallbackList = prov ? sortByViName(prov.wards) : [];
+    const loadFallbackWards = () => {
+      const prov = FALLBACK_PROVINCES_V2.find((p) => String(p.code) === String(provinceCode));
+      const fallbackList = prov ? sortByViName(prov.wards) : [];
       populateSelect(wardEl, fallbackList, 'Chọn Phường / Xã');
       wardEl.disabled = fallbackList.length === 0;
+    };
+
+    if (useFallbackLocations) {
+      loadFallbackWards();
       return;
     }
 
@@ -384,33 +375,27 @@
     populateSelect(wardEl, [], 'Đang tải Phường / Xã mới...');
     wardEl.disabled = true;
 
-    fetch(LOCATION_API_V2 + '/p/' + encodeURIComponent(provinceCode) + '?depth=2')
-      .then(function (res) {
-        if (!res.ok) throw new Error('API v2 error');
-        return res.json();
-      })
-      .then(function (data) {
-        var list = (data && Array.isArray(data.wards)) ? sortByViName(data.wards) : [];
-        wardsByProvinceCache[provinceCode] = list;
-        populateSelect(wardEl, list, 'Chọn Phường / Xã');
-        wardEl.disabled = list.length === 0;
-      })
-      .catch(function () {
-        var prov = FALLBACK_PROVINCES_V2.find(function (p) { return String(p.code) === String(provinceCode); });
-        var fallbackList = prov ? sortByViName(prov.wards) : [];
-        populateSelect(wardEl, fallbackList, 'Chọn Phường / Xã');
-        wardEl.disabled = fallbackList.length === 0;
-      });
+    try {
+      const res = await fetch(`${LOCATION_API_V2}/p/${encodeURIComponent(provinceCode)}?depth=2`);
+      if (!res.ok) throw new Error('API v2 error');
+      const data = await res.json();
+      const list = Array.isArray(data?.wards) ? sortByViName(data.wards) : [];
+      wardsByProvinceCache[provinceCode] = list;
+      populateSelect(wardEl, list, 'Chọn Phường / Xã');
+      wardEl.disabled = list.length === 0;
+    } catch {
+      loadFallbackWards();
+    }
   }
 
   function handleProvinceChange() {
-    var cityEl = $('city');
-    var distEl = $('district');
-    var wardEl = $('ward');
+    const cityEl = $('city');
+    const distEl = $('district');
+    const wardEl = $('ward');
     if (!cityEl || !distEl || !wardEl) return;
 
-    var provinceCode = cityEl.value;
-    var provinceName = getSelectedLabel('city');
+    const provinceCode = cityEl.value;
+    const provinceName = getSelectedLabel('city');
 
     setFieldError('district', '');
     setFieldError('ward', '');
@@ -420,11 +405,12 @@
       return;
     }
 
-    var groups = findDistrictGroupsByProvinceName(provinceName);
+    const groups = findDistrictGroupsByProvinceName(provinceName);
     if (groups && groups.length > 0) {
-      var options = groups.concat([
+      const options = [
+        ...groups,
         { id: '__all__', name: 'Khu vực khác / Xem tất cả Phường, Xã' }
-      ]);
+      ];
       populateSelect(distEl, options, 'Chọn Quận / Huyện');
       distEl.disabled = false;
 
@@ -440,14 +426,14 @@
   }
 
   function handleDistrictChange() {
-    var cityEl = $('city');
-    var distEl = $('district');
-    var wardEl = $('ward');
+    const cityEl = $('city');
+    const distEl = $('district');
+    const wardEl = $('ward');
     if (!cityEl || !distEl || !wardEl) return;
 
-    var provinceCode = cityEl.value;
-    var provinceName = getSelectedLabel('city');
-    var districtId = distEl.value;
+    const provinceCode = cityEl.value;
+    const provinceName = getSelectedLabel('city');
+    const districtId = distEl.value;
 
     setFieldError('ward', '');
 
@@ -462,35 +448,31 @@
       return;
     }
 
-    var groups = findDistrictGroupsByProvinceName(provinceName) || [];
-    var matched = groups.find(function (g) { return g.id === districtId; });
-    var wards = matched ? sortByViName(matched.wards) : [];
+    const groups = findDistrictGroupsByProvinceName(provinceName) || [];
+    const matched = groups.find((g) => g.id === districtId);
+    const wards = matched ? sortByViName(matched.wards) : [];
     populateSelect(wardEl, wards, 'Chọn Phường / Xã');
     wardEl.disabled = wards.length === 0;
   }
 
   function bindLocationSelectors() {
-    var cityEl = $('city');
-    var distEl = $('district');
+    const cityEl = $('city');
+    const distEl = $('district');
 
     resetDistrictAndWard();
     loadProvinces();
 
-    if (cityEl) {
-      cityEl.addEventListener('change', handleProvinceChange);
-    }
-    if (distEl) {
-      distEl.addEventListener('change', handleDistrictChange);
-    }
+    if (cityEl) cityEl.addEventListener('change', handleProvinceChange);
+    if (distEl) distEl.addEventListener('change', handleDistrictChange);
   }
 
   // ---------- Chuyển phương thức giao hàng ----------
   function bindDeliveryOptions() {
-    var radios = document.querySelectorAll('input[name="deliveryMethod"]');
-    radios.forEach(function (radio) {
-      radio.addEventListener('change', function () {
+    const radios = document.querySelectorAll('input[name="deliveryMethod"]');
+    radios.forEach((radio) => {
+      radio.addEventListener('change', () => {
         selectedDelivery = radio.value;
-        document.querySelectorAll('.delivery-option').forEach(function (opt) {
+        document.querySelectorAll('.delivery-option').forEach((opt) => {
           opt.classList.toggle('selected', opt.getAttribute('data-delivery') === selectedDelivery);
         });
         renderOrderSidebar();
@@ -500,20 +482,20 @@
 
   // ---------- Chuyển phương thức thanh toán ----------
   function bindPaymentTabs() {
-    var tabs = document.querySelectorAll('.payment-tab');
-    var panels = document.querySelectorAll('.payment-panel');
+    const tabs = document.querySelectorAll('.payment-tab');
+    const panels = document.querySelectorAll('.payment-panel');
 
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
         selectedPayment = tab.getAttribute('data-payment');
 
-        tabs.forEach(function (t) {
-          var active = t === tab;
+        tabs.forEach((t) => {
+          const active = t === tab;
           t.classList.toggle('active', active);
           t.setAttribute('aria-selected', active ? 'true' : 'false');
         });
 
-        panels.forEach(function (panel) {
+        panels.forEach((panel) => {
           panel.hidden = panel.getAttribute('data-panel') !== selectedPayment;
         });
 
@@ -523,18 +505,18 @@
     });
 
     // 2 phần nhỏ trong Mastercard / Quốc tế: Visa & PayPal
-    var subRadios = document.querySelectorAll('input[name="cardSubMethod"]');
-    var subPanels = document.querySelectorAll('.sub-payment-panel');
+    const subRadios = document.querySelectorAll('input[name="cardSubMethod"]');
+    const subPanels = document.querySelectorAll('.sub-payment-panel');
 
-    subRadios.forEach(function (radio) {
-      radio.addEventListener('change', function () {
+    subRadios.forEach((radio) => {
+      radio.addEventListener('change', () => {
         selectedCardSubMethod = radio.value;
 
-        document.querySelectorAll('.sub-payment-option').forEach(function (opt) {
+        document.querySelectorAll('.sub-payment-option').forEach((opt) => {
           opt.classList.toggle('selected', opt.getAttribute('data-subpayment') === selectedCardSubMethod);
         });
 
-        subPanels.forEach(function (panel) {
+        subPanels.forEach((panel) => {
           panel.hidden = panel.getAttribute('data-subpanel') !== selectedCardSubMethod;
         });
 
@@ -546,29 +528,25 @@
 
   // ---------- Tự định dạng số thẻ & ngày hết hạn ----------
   function bindCardFormatting() {
-    var cardNumber = $('cardNumber');
+    const cardNumber = $('cardNumber');
     if (cardNumber) {
-      cardNumber.addEventListener('input', function () {
-        var digits = cardNumber.value.replace(/\D/g, '').slice(0, 16);
+      cardNumber.addEventListener('input', () => {
+        const digits = cardNumber.value.replace(/\D/g, '').slice(0, 16);
         cardNumber.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
       });
     }
 
-    var cardExpiry = $('cardExpiry');
+    const cardExpiry = $('cardExpiry');
     if (cardExpiry) {
-      cardExpiry.addEventListener('input', function () {
-        var digits = cardExpiry.value.replace(/\D/g, '').slice(0, 4);
-        if (digits.length >= 3) {
-          cardExpiry.value = digits.slice(0, 2) + ' / ' + digits.slice(2);
-        } else {
-          cardExpiry.value = digits;
-        }
+      cardExpiry.addEventListener('input', () => {
+        const digits = cardExpiry.value.replace(/\D/g, '').slice(0, 4);
+        cardExpiry.value = digits.length >= 3 ? `${digits.slice(0, 2)} / ${digits.slice(2)}` : digits;
       });
     }
 
-    var cardCvv = $('cardCvv');
+    const cardCvv = $('cardCvv');
     if (cardCvv) {
-      cardCvv.addEventListener('input', function () {
+      cardCvv.addEventListener('input', () => {
         cardCvv.value = cardCvv.value.replace(/\D/g, '').slice(0, 4);
       });
     }
@@ -576,35 +554,32 @@
 
   // ---------- Kiểm tra dữ liệu đầu vào ----------
   function setFieldError(id, msg) {
-    var input = $(id);
-    var errEl = $('err-' + id);
+    const input = $(id);
+    const errEl = $(`err-${id}`);
     if (errEl) errEl.textContent = msg || '';
     if (input) {
-      var field = input.closest('.field');
+      const field = input.closest('.field');
       if (field) field.classList.toggle('has-error', Boolean(msg));
     }
   }
 
   function clearPaymentErrors() {
-    ['cardName', 'cardNumber', 'cardExpiry', 'cardCvv', 'paypalEmail', 'bankName', 'bankAccount', 'bankOwner'].forEach(function (id) {
-      setFieldError(id, '');
-    });
+    ['cardName', 'cardNumber', 'cardExpiry', 'cardCvv', 'paypalEmail', 'bankName', 'bankAccount', 'bankOwner']
+      .forEach((id) => setFieldError(id, ''));
   }
 
   function validateForm() {
-    var firstInvalid = null;
+    let firstInvalid = null;
 
-    function fail(id, msg) {
+    const fail = (id, msg) => {
       setFieldError(id, msg);
       if (!firstInvalid) firstInvalid = $(id);
-    }
+    };
 
-    function pass(id) {
-      setFieldError(id, '');
-    }
+    const pass = (id) => setFieldError(id, '');
 
     // 01 Liên lạc
-    var email = ($('email').value || '').trim();
+    const email = ($('email').value || '').trim();
     if (!email) {
       fail('email', 'Vui lòng nhập địa chỉ Gmail / Email.');
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -614,7 +589,7 @@
     }
 
     // 02 Địa chỉ giao hàng (Tỉnh/TP -> Quận/Huyện lọc khu vực -> Phường/Xã mới sau sáp nhập)
-    var requiredText = [
+    const requiredText = [
       ['lastName', 'Vui lòng nhập họ và tên đệm.'],
       ['firstName', 'Vui lòng nhập tên người nhận.'],
       ['address', 'Vui lòng nhập số nhà, tên đường.'],
@@ -622,13 +597,13 @@
       ['district', 'Vui lòng chọn Quận / Huyện.'],
       ['ward', 'Vui lòng chọn Phường / Xã mới.']
     ];
-    requiredText.forEach(function (pair) {
-      var val = ($(pair[0]).value || '').trim();
-      if (!val) fail(pair[0], pair[1]);
-      else pass(pair[0]);
+    requiredText.forEach(([id, msg]) => {
+      const val = ($(id).value || '').trim();
+      if (!val) fail(id, msg);
+      else pass(id);
     });
 
-    var phoneDigits = ($('phone').value || '').replace(/\D/g, '');
+    const phoneDigits = ($('phone').value || '').replace(/\D/g, '');
     if (!phoneDigits) {
       fail('phone', 'Vui lòng nhập số điện thoại.');
     } else if (phoneDigits.length < 9 || phoneDigits.length > 11) {
@@ -644,22 +619,22 @@
         if (!($('cardName').value || '').trim()) {
           fail('cardName', 'Vui lòng nhập tên in trên thẻ.');
         }
-        var cardDigits = ($('cardNumber').value || '').replace(/\D/g, '');
+        const cardDigits = ($('cardNumber').value || '').replace(/\D/g, '');
         if (cardDigits.length < 13 || cardDigits.length > 16) {
           fail('cardNumber', 'Số thẻ không hợp lệ (cần 13–16 chữ số).');
         }
-        var exp = ($('cardExpiry').value || '').replace(/\s/g, '');
-        var expMatch = /^(\d{2})\/(\d{2})$/.exec(exp);
-        var expMonth = expMatch ? parseInt(expMatch[1], 10) : 0;
+        const exp = ($('cardExpiry').value || '').replace(/\s/g, '');
+        const expMatch = /^(\d{2})\/(\d{2})$/.exec(exp);
+        const expMonth = expMatch ? parseInt(expMatch[1], 10) : 0;
         if (!expMatch || expMonth < 1 || expMonth > 12) {
           fail('cardExpiry', 'Nhập ngày hết hạn theo định dạng MM / YY.');
         }
-        var cvv = ($('cardCvv').value || '').trim();
+        const cvv = ($('cardCvv').value || '').trim();
         if (!/^\d{3,4}$/.test(cvv)) {
           fail('cardCvv', 'Mã CVV gồm 3 hoặc 4 chữ số.');
         }
       } else if (selectedCardSubMethod === 'paypal') {
-        var ppEmail = ($('paypalEmail').value || '').trim();
+        const ppEmail = ($('paypalEmail').value || '').trim();
         if (!ppEmail) {
           fail('paypalEmail', 'Vui lòng nhập email tài khoản PayPal.');
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ppEmail)) {
@@ -670,7 +645,7 @@
       if (!$('bankName').value) {
         fail('bankName', 'Vui lòng chọn ngân hàng liên kết.');
       }
-      var acc = ($('bankAccount').value || '').replace(/\D/g, '');
+      const acc = ($('bankAccount').value || '').replace(/\D/g, '');
       if (acc.length < 6) {
         fail('bankAccount', 'Vui lòng nhập số tài khoản hợp lệ.');
       }
@@ -690,13 +665,13 @@
   // ---------- Hoàn tất đặt hàng (Chuyển sang bước 3) ----------
   function showConfirmation(order) {
     // Cập nhật stepper -> Bước 3 Hoàn tất
-    var steps = document.querySelectorAll('#checkoutStepper .stepper__step');
+    const steps = document.querySelectorAll('#checkoutStepper .stepper__step');
     if (steps.length >= 3) {
       steps[0].classList.remove('active');
       steps[0].classList.add('done');
       steps[1].classList.remove('active');
       steps[1].classList.add('done');
-      var step2Num = steps[1].querySelector('.stepper__number');
+      const step2Num = steps[1].querySelector('.stepper__number');
       if (step2Num) step2Num.innerHTML = '<i data-lucide="check"></i>';
       steps[2].classList.add('active');
     }
@@ -704,30 +679,30 @@
     $('confirmOrderCode').textContent = order.code;
     $('confirmEmail').textContent = order.email;
 
-    var deliveryText =
+    const deliveryText =
       order.delivery === 'express'
         ? 'Giao hàng hỏa tốc (50.000₫)'
         : 'Giao hàng tiêu chuẩn (Miễn phí)';
 
-    var paymentText = '';
+    let paymentText = '';
     if (order.payment === 'card') {
       paymentText =
         order.cardSubMethod === 'paypal'
-          ? 'Ví PayPal (' + order.paypalEmail + ')'
+          ? `Ví PayPal (${order.paypalEmail})`
           : 'Thẻ Visa / Mastercard';
     } else if (order.payment === 'bank') {
-      paymentText = 'Tài khoản ngân hàng (' + order.bankName + ')';
+      paymentText = `Tài khoản ngân hàng (${order.bankName})`;
     } else {
       paymentText = 'Thanh toán khi nhận hàng (COD)';
     }
 
-    $('confirmDetails').innerHTML =
-      '<div class="confirm-box"><span>Người nhận</span><strong>' + esc(order.fullName) + ' · ' + esc(order.phone) + '</strong></div>' +
-      '<div class="confirm-box"><span>Địa chỉ giao hàng</span><strong>' + esc(order.fullAddress) + '</strong></div>' +
-      '<div class="confirm-box"><span>Phương thức giao hàng</span><strong>' + esc(deliveryText) + '</strong></div>' +
-      '<div class="confirm-box"><span>Phương thức thanh toán</span><strong>' + esc(paymentText) + '</strong></div>' +
-      '<div class="confirm-box"><span>Số lượng sản phẩm</span><strong>' + order.totalQty + ' sản phẩm</strong></div>' +
-      '<div class="confirm-box"><span>Tổng thanh toán</span><strong>' + money(order.total) + '</strong></div>';
+    $('confirmDetails').innerHTML = `
+      <div class="confirm-box"><span>Người nhận</span><strong>${esc(order.fullName)} · ${esc(order.phone)}</strong></div>
+      <div class="confirm-box"><span>Địa chỉ giao hàng</span><strong>${esc(order.fullAddress)}</strong></div>
+      <div class="confirm-box"><span>Phương thức giao hàng</span><strong>${esc(deliveryText)}</strong></div>
+      <div class="confirm-box"><span>Phương thức thanh toán</span><strong>${esc(paymentText)}</strong></div>
+      <div class="confirm-box"><span>Số lượng sản phẩm</span><strong>${order.totalQty} sản phẩm</strong></div>
+      <div class="confirm-box"><span>Tổng thanh toán</span><strong>${money(order.total)}</strong></div>`;
 
     $('checkoutLayout').hidden = true;
     $('orderSuccess').hidden = false;
@@ -739,60 +714,60 @@
   // ---------- Gắn sự kiện ----------
   function bindEvents() {
     // Nút tăng / giảm / xóa sản phẩm ở cột phải
-    document.addEventListener('click', function (e) {
-      var btn = e.target.closest('#checkoutOrderItems [data-action]');
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('#checkoutOrderItems [data-action]');
       if (!btn) return;
-      var action = btn.getAttribute('data-action');
-      var index = parseInt(btn.getAttribute('data-index'), 10);
+      const action = btn.getAttribute('data-action');
+      const index = parseInt(btn.getAttribute('data-index'), 10);
       if (action === 'increase') changeQty(index, 1);
       else if (action === 'decrease') changeQty(index, -1);
       else if (action === 'remove') removeItem(index);
     });
 
     // Tự xóa thông báo lỗi khi người dùng nhập lại
-    var form = $('checkoutForm');
+    const form = $('checkoutForm');
     if (form) {
-      form.addEventListener('input', function (e) {
+      form.addEventListener('input', (e) => {
         if (e.target && e.target.id) setFieldError(e.target.id, '');
       });
-      form.addEventListener('change', function (e) {
+      form.addEventListener('change', (e) => {
         if (e.target && e.target.id) setFieldError(e.target.id, '');
       });
 
-      form.addEventListener('submit', function (e) {
+      form.addEventListener('submit', (e) => {
         e.preventDefault();
-        var cart = getCart();
+        const cart = getCart();
         if (cart.length === 0) {
           alert('Giỏ hàng của bạn đang trống. Vui lòng thêm sản phẩm trước khi đặt hàng.');
           return;
         }
         if (!validateForm()) return;
 
-        var subtotal = calcSubtotal(cart);
-        var shippingFee = getShippingFee(cart);
-        var addressParts = [
+        const subtotal = calcSubtotal(cart);
+        const shippingFee = getShippingFee(cart);
+        const addressParts = [
           $('address').value.trim(),
           getSelectedLabel('ward'),
           getSelectedLabel('city')
         ].filter(Boolean);
 
-        var order = {
-          code: '#CTT-' + String(Date.now()).slice(-6),
+        const order = {
+          code: `#CTT-${String(Date.now()).slice(-6)}`,
           createdAt: new Date().toISOString(),
           email: $('email').value.trim(),
-          fullName: ($('lastName').value.trim() + ' ' + $('firstName').value.trim()).trim(),
+          fullName: `${$('lastName').value.trim()} ${$('firstName').value.trim()}`.trim(),
           phone: $('phone').value.trim(),
           fullAddress: addressParts.join(', '),
           addressNote: $('addressNote').value.trim(),
           delivery: selectedDelivery,
-          shippingFee: shippingFee,
+          shippingFee,
           payment: selectedPayment,
           cardSubMethod: selectedPayment === 'card' ? selectedCardSubMethod : '',
           paypalEmail: $('paypalEmail') ? $('paypalEmail').value.trim() : '',
           bankName: $('bankName') ? $('bankName').value : '',
           items: cart,
           totalQty: calcQty(cart),
-          subtotal: subtotal,
+          subtotal,
           total: subtotal + shippingFee
         };
 
