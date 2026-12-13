@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanh toán | CTTSHOP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../Css/checkout.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <script src="/Frontend/Js/Components/Components.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) lucide.createIcons();
+      Promise.all([
+        loadComponent(
+          "#header",
+          "/Frontend/Pages/Components/Header.html"
+        ),
+        loadComponent(
+          "#aifloating",
+          "/Frontend/Pages/Components/AIFloating.html"
+        )
+      ]).then(function () {
+        const script1 = document.createElement("script");
+        script1.src = "/Frontend/Js/Components/Header.js";
+        document.body.appendChild(script1);
+
+        const script = document.createElement("script");
+        script.src = "/Frontend/Js/Pages/checkout.js";
+        document.body.appendChild(script);
+      });
+    });
+  </script>
+</head>
+
+<body>
+  <!-- Header & AI Floating (dùng chung toàn dự án) -->
+  <header>
+    <div id="header"></div>
+    <div id="aifloating"></div>
+  </header>
+
+  <main class="container">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="../index.html">Trang chủ</a> /
+      <a href="./your-cart.html">Giỏ hàng</a> /
+      <span>Thanh toán</span>
+    </div>
+
+    <!-- Hero -->
+    <section class="checkout-hero">
+      <div>
+        <h1 class="hero__title">Chỉ còn một bước nữa.</h1>
+        <p class="hero__desc">Thanh toán an toàn · Những lựa chọn tuyệt vời sắp về tay bạn.</p>
+      </div>
+      <div class="secure-pill">
+        <i data-lucide="shield-check"></i>
+        <span>Mã hóa &amp; bảo mật</span>
+      </div>
+    </section>
+
+    <!-- Quá trình đặt hàng -->
+    <section aria-label="Tiến trình đặt hàng">
+      <ol class="stepper" id="checkoutStepper">
+        <li class="stepper__step done">
+          <a href="./your-cart.html" class="stepper__link">
+            <span class="stepper__number"><i data-lucide="check"></i></span>
+            <span class="stepper__label"><b>Giỏ hàng</b></span>
+          </a>
+        </li>
+        <li class="stepper__step active">
+          <span class="stepper__number">2</span>
+          <span class="stepper__label"><b>Thanh toán</b></span>
+        </li>
+        <li class="stepper__step">
+          <span class="stepper__number">3</span>
+          <span class="stepper__label"><b>Hoàn tất</b></span>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Bố cục 2 cột: Trái (Form thông tin) - Phải (Đơn hàng & Tóm tắt từ giỏ hàng) -->
+    <div class="checkout-layout" id="checkoutLayout">
+
+      <!-- Cột trái: Form nhập thông tin đặt hàng -->
+      <form class="checkout-form" id="checkoutForm" novalidate>
+
+        <!-- Gợi ý đăng nhập nhanh -->
+        <div class="account-banner">
+          <i data-lucide="user-round"></i>
+          <span>Đã có tài khoản? <a href="./Register.html">Đăng nhập để thanh toán nhanh hơn →</a></span>
+        </div>
+
+        <!-- 01 Thông tin liên lạc -->
+        <section class="checkout-card">
+          <div class="checkout-card__head">
+            <h2><span class="step-num">01</span> Thông tin liên lạc</h2>
+          </div>
+
+          <div class="field">
+            <label for="email">Địa chỉ Gmail / Email <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="nguyenvana@gmail.com" autocomplete="email" required />
+            <span class="field-error" id="err-email"></span>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="emailUpdates" name="emailUpdates" checked />
+            <span class="checkbox-box"></span>
+            <span>Gửi thông báo cập nhật trạng thái đơn hàng và hóa đơn điện tử qua email.</span>
+          </label>
+        </section>
+
+        <!-- 02 Địa chỉ giao hàng -->
+        <section class="checkout-card">
+          <div class="checkout-card__head">
+            <h2><span class="step-num">02</span> Địa chỉ giao hàng</h2>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="lastName">Họ và tên đệm <span class="req">*</span></label>
+              <input type="text" id="lastName" name="lastName" placeholder="Nguyễn Văn" autocomplete="family-name" required />
+              <span class="field-error" id="err-lastName"></span>
+            </div>
+            <div class="field">
+              <label for="firstName">Tên <span class="req">*</span></label>
+              <input type="text" id="firstName" name="firstName" placeholder="An" autocomplete="given-name" required />
+              <span class="field-error" id="err-firstName"></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="address">Địa chỉ nhận hàng (Số nhà, tên đường) <span class="req">*</span></label>
+            <input type="text" id="address" name="address" placeholder="Số 125 Đường Lê Lợi" autocomplete="street-address" required />
+            <span class="field-error" id="err-address"></span>
+          </div>
+
+          <div class="field">
+            <label for="addressNote">Tòa nhà, căn hộ, ghi chú thêm <span class="opt">(không bắt buộc)</span></label>
+            <input type="text" id="addressNote" name="addressNote" placeholder="Ví dụ: Tòa A, Phòng 402 · Gọi trước khi giao" />
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="city">Tỉnh / Thành phố <span class="req">*</span></label>
+              <select id="city" name="city" required>
+                <option value="">Chọn Tỉnh / Thành phố</option>
+              </select>
+              <span class="field-error" id="err-city"></span>
+            </div>
+            <div class="field">
+              <label for="district">Quận / Huyện (lọc khu vực) <span class="req">*</span></label>
+              <select id="district" name="district" required disabled>
+                <option value="">Chọn Quận / Huyện</option>
+              </select>
+              <span class="field-error" id="err-district"></span>
+            </div>
+            <div class="field">
+              <label for="ward">Phường / Xã mới <span class="req">*</span></label>
+              <select id="ward" name="ward" required disabled>
+                <option value="">Chọn Phường / Xã</option>
+              </select>
+              <span class="field-error" id="err-ward"></span>
+            </div>
+          </div>
+          <p class="address-hint">Chọn Quận / Huyện để lọc nhanh các Phường / Xã mới sau sáp nhập (34 Tỉnh/Thành phố).</p>
+
+          <div class="field">
+            <label for="phone">Số điện thoại người nhận <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" placeholder="0912 345 678" autocomplete="tel" required />
+            <span class="field-error" id="err-phone"></span>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="sameBilling" name="sameBilling" checked />
+            <span class="checkbox-box"></span>
+            <span>Sử dụng địa chỉ này làm địa chỉ xuất hóa đơn.</span>
+          </label>
+        </section>
+
+        <!-- 03 Phương thức giao hàng -->
+        <section class="checkout-card">
+          <div class="checkout-card__head">
+            <h2><span class="step-num">03</span> Phương thức giao hàng</h2>
+          </div>
+
+          <div class="delivery-list">
+            <label class="delivery-option selected" data-delivery="standard">
+              <input type="radio" name="deliveryMethod" value="standard" data-fee="0" checked />
+              <span class="radio-dot"></span>
+              <div class="delivery-option__info">
+                <strong>Giao hàng tiêu chuẩn</strong>
+                <span>Dự kiến giao trong 2–4 ngày · Theo dõi hành trình &amp; bảo hiểm hàng hóa</span>
+              </div>
+              <span class="delivery-option__price delivery-option__price--free">Miễn phí</span>
+            </label>
+
+            <label class="delivery-option" data-delivery="express">
+              <input type="radio" name="deliveryMethod" value="express" data-fee="50000" />
+              <span class="radio-dot"></span>
+              <div class="delivery-option__info">
+                <strong>Giao hàng hỏa tốc</strong>
+                <span>Nhận hàng nhanh trong 2–4 giờ (nội thành) hoặc ngày hôm sau toàn quốc</span>
+              </div>
+              <span class="delivery-option__price">50.000₫</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 04 Phương thức thanh toán -->
+        <section class="checkout-card">
+          <div class="checkout-card__head">
+            <h2><span class="step-num">04</span> Phương thức thanh toán</h2>
+            <i data-lucide="lock" class="card-lock"></i>
+          </div>
+
+          <div class="payment-tabs" role="tablist" aria-label="Chọn phương thức thanh toán">
+            <button type="button" class="payment-tab active" data-payment="card" role="tab" aria-selected="true">
+              <i data-lucide="credit-card"></i>
+              <span>Mastercard / Quốc tế</span>
+            </button>
+            <button type="button" class="payment-tab" data-payment="bank" role="tab" aria-selected="false">
+              <i data-lucide="landmark"></i>
+              <span>Tài khoản ngân hàng</span>
+            </button>
+            <button type="button" class="payment-tab" data-payment="cod" role="tab" aria-selected="false">
+              <i data-lucide="banknote"></i>
+              <span>Thanh toán khi nhận hàng</span>
+            </button>
+          </div>
+
+          <!-- Panel 1: Mastercard / Quốc tế (chia 2 mục nhỏ: Visa & PayPal) -->
+          <div class="payment-panel" id="panel-card" data-panel="card">
+            <div class="sub-payment-tabs" role="radiogroup" aria-label="Chọn hình thức thanh toán quốc tế">
+              <label class="sub-payment-option selected" data-subpayment="visa">
+                <input type="radio" name="cardSubMethod" value="visa" checked />
+                <span class="radio-dot"></span>
+                <div class="sub-payment-option__text">
+                  <strong>Thẻ Visa / Mastercard</strong>
+                  <span>Thanh toán trực tiếp bằng thẻ tín dụng / ghi nợ quốc tế</span>
+                </div>
+                <span class="sub-badge">VISA</span>
+              </label>
+
+              <label class="sub-payment-option" data-subpayment="paypal">
+                <input type="radio" name="cardSubMethod" value="paypal" />
+                <span class="radio-dot"></span>
+                <div class="sub-payment-option__text">
+                  <strong>Ví PayPal</strong>
+                  <span>Thanh toán nhanh qua tài khoản PayPal bảo mật</span>
+                </div>
+                <span class="sub-badge sub-badge--paypal">PayPal</span>
+              </label>
+            </div>
+
+            <!-- Phần nhỏ 1A: Form thẻ Visa / Mastercard -->
+            <div class="sub-payment-panel" id="subpanel-visa" data-subpanel="visa">
+              <div class="field">
+                <label for="cardName">Tên in trên thẻ <span class="req">*</span></label>
+                <input type="text" id="cardName" name="cardName" placeholder="NGUYEN VAN AN" autocomplete="cc-name" />
+                <span class="field-error" id="err-cardName"></span>
+              </div>
+
+              <div class="field">
+                <label for="cardNumber">Số thẻ Visa / Mastercard <span class="req">*</span></label>
+                <div class="input-with-icon">
+                  <input type="text" id="cardNumber" name="cardNumber" placeholder="4242 4242 4242 4242" inputmode="numeric" maxlength="19" autocomplete="cc-number" />
+                  <i data-lucide="credit-card"></i>
+                </div>
+                <span class="field-error" id="err-cardNumber"></span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="cardExpiry">Ngày hết hạn <span class="req">*</span></label>
+                  <input type="text" id="cardExpiry" name="cardExpiry" placeholder="MM / YY" inputmode="numeric" maxlength="7" autocomplete="cc-exp" />
+                  <span class="field-error" id="err-cardExpiry"></span>
+                </div>
+                <div class="field">
+                  <label for="cardCvv">Mã bảo mật (CVV) <span class="req">*</span></label>
+                  <div class="input-with-icon">
+                    <input type="password" id="cardCvv" name="cardCvv" placeholder="•••" inputmode="numeric" maxlength="4" autocomplete="cc-csc" />
+                    <i data-lucide="help-circle" title="3 hoặc 4 chữ số ở mặt sau thẻ"></i>
+                  </div>
+                  <span class="field-error" id="err-cardCvv"></span>
+                </div>
+              </div>
+
+              <p class="payment-hint">
+                Thông tin thẻ được mã hóa và xử lý bảo mật. CTTSHOP không lưu trữ đầy đủ số thẻ của bạn.
+              </p>
+            </div>
+
+            <!-- Phần nhỏ 1B: Form PayPal -->
+            <div class="sub-payment-panel" id="subpanel-paypal" data-subpanel="paypal" hidden>
+              <div class="field">
+                <label for="paypalEmail">Email tài khoản PayPal <span class="req">*</span></label>
+                <input type="email" id="paypalEmail" name="paypalEmail" placeholder="nguyenvana@gmail.com" autocomplete="email" />
+                <span class="field-error" id="err-paypalEmail"></span>
+              </div>
+
+              <div class="payment-info-box">
+                <i data-lucide="shield-check"></i>
+                <div>
+                  <strong>Thanh toán an toàn qua cổng PayPal</strong>
+                  <p>Sau khi nhấn Đặt hàng, hệ thống sẽ kết nối với tài khoản PayPal để xác nhận giao dịch. Đơn hàng được bảo vệ theo chính sách PayPal Buyer Protection.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Tài khoản ngân hàng liên kết -->
+          <div class="payment-panel" id="panel-bank" data-panel="bank" hidden>
+            <div class="field">
+              <label for="bankName">Chọn ngân hàng liên kết <span class="req">*</span></label>
+              <select id="bankName" name="bankName">
+                <option value="">Chọn ngân hàng của bạn</option>
+                <option value="Vietcombank">Vietcombank (VCB)</option>
+                <option value="Techcombank">Techcombank (TCB)</option>
+                <option value="BIDV">BIDV</option>
+                <option value="MB Bank">MB Bank</option>
+                <option value="VietinBank">VietinBank</option>
+                <option value="ACB">ACB</option>
+                <option value="VPBank">VPBank</option>
+                <option value="TPBank">TPBank</option>
+                <option value="Sacombank">Sacombank</option>
+              </select>
+              <span class="field-error" id="err-bankName"></span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="bankAccount">Số tài khoản liên kết <span class="req">*</span></label>
+                <input type="text" id="bankAccount" name="bankAccount" placeholder="Nhập số tài khoản" inputmode="numeric" />
+                <span class="field-error" id="err-bankAccount"></span>
+              </div>
+              <div class="field">
+                <label for="bankOwner">Tên chủ tài khoản <span class="req">*</span></label>
+                <input type="text" id="bankOwner" name="bankOwner" placeholder="NGUYEN VAN AN" />
+                <span class="field-error" id="err-bankOwner"></span>
+              </div>
+            </div>
+
+            <div class="payment-info-box">
+              <i data-lucide="shield-check"></i>
+              <div>
+                <strong>Xác thực an toàn qua Smart OTP</strong>
+                <p>Hệ thống sẽ gửi yêu cầu xác nhận về ứng dụng ngân hàng liên kết của bạn ngay sau khi bấm Đặt hàng. Hoàn toàn miễn phí giao dịch.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Thanh toán khi nhận hàng (COD) -->
+          <div class="payment-panel" id="panel-cod" data-panel="cod" hidden>
+            <div class="payment-info-box">
+              <i data-lucide="package-check"></i>
+              <div>
+                <strong>Thanh toán khi nhận hàng (COD)</strong>
+                <p>Bạn thanh toán tiền mặt hoặc chuyển khoản trực tiếp cho nhân viên giao hàng sau khi kiểm tra đúng mẫu mã và tình trạng nguyên seal. Không phát sinh phụ phí thu hộ.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <p class="checkout-legal">
+          Bằng việc nhấn <strong>Đặt hàng</strong>, bạn đồng ý với <a href="#">Điều khoản dịch vụ</a> và <a href="#">Chính sách bảo mật</a> của CTTSHOP. Email xác nhận kèm mã vận đơn sẽ được gửi ngay tới Gmail của bạn.
+        </p>
+      </form>
+
+      <!-- Cột phải: Danh sách sản phẩm & Tóm tắt đơn hàng (đẩy từ Giỏ hàng sang) -->
+      <aside class="checkout-sidebar">
+
+        <!-- Đơn hàng của bạn -->
+        <div class="order-card">
+          <div class="order-card__head">
+            <h3>Đơn hàng của bạn</h3>
+            <a href="./your-cart.html" class="edit-cart-link">Chỉnh sửa giỏ hàng</a>
+          </div>
+          <div class="order-items" id="checkoutOrderItems">
+            <!-- JS render từ localStorage('cart') -->
+          </div>
+        </div>
+
+        <!-- Tóm tắt đơn hàng -->
+        <div class="summary-card">
+          <h2 class="summary-card__title">Tóm tắt đơn hàng</h2>
+          <p class="summary-card__subtitle">
+            <span id="summaryCount">0</span> sản phẩm · Lựa chọn tuyệt vời
+          </p>
+
+          <div class="summary-rows">
+            <div class="summary-row">
+              <span>Tạm tính</span>
+              <span class="summary-row__val" id="checkoutSubtotal">0₫</span>
+            </div>
+            <div class="summary-row">
+              <span id="shippingLabel">Vận chuyển (Tiêu chuẩn)</span>
+              <span class="summary-free" id="checkoutShipping">Miễn phí</span>
+            </div>
+          </div>
+
+          <div class="summary-total">
+            <span class="summary-total__label">Tổng cộng</span>
+            <span class="summary-total__value" id="checkoutTotal">0₫</span>
+          </div>
+
+          <p class="summary-note">VNĐ · Giá sản phẩm đã bao gồm thuế VAT.</p>
+
+          <button type="submit" form="checkoutForm" class="btn btn--primary btn--block summary-checkout" id="placeOrderBtn">
+            <i data-lucide="lock"></i>
+            <span id="placeOrderLabel">Đặt hàng · 0₫</span>
+          </button>
+
+          <div class="summary-security">
+            <i data-lucide="shield-check"></i>
+            <span>Thanh toán an toàn, mã hóa bảo mật</span>
+          </div>
+
+          <div class="summary-payments">
+            <span>VISA</span>
+            <span>Mastercard</span>
+            <span>PayPal</span>
+            <span>Ngân hàng</span>
+            <span>COD</span>
+          </div>
+        </div>
+
+        <!-- Hỗ trợ nhanh -->
+        <div class="checkout-help">
+          <i data-lucide="headphones"></i>
+          <div>
+            <strong>Cần giải đáp trước khi đặt hàng?</strong>
+            <p><a href="./Assistant.html">Chat cùng trợ lý AI</a> · Hotline 1800 6868</p>
+          </div>
+        </div>
+
+      </aside>
+    </div> <!-- /.checkout-layout -->
+
+    <!-- Giai đoạn 3: Xác nhận đặt hàng thành công (hiện sau khi đặt hàng) -->
+    <section class="order-success" id="orderSuccess" hidden>
+      <div class="order-success__icon">
+        <i data-lucide="check-circle-2"></i>
+      </div>
+      <h2>Đặt hàng thành công!</h2>
+      <p class="order-success__sub">
+        Cảm ơn bạn đã tin chọn CTTSHOP. Email xác nhận đơn hàng <strong id="confirmOrderCode">#CTT-000000</strong> đã được gửi tới <strong id="confirmEmail"></strong>.
+      </p>
+      <div class="order-success__grid" id="confirmDetails"></div>
+      <div class="order-success__actions">
+        <a href="../index.html" class="btn btn--primary">Tiếp tục mua sắm</a>
+        <a href="./Assistant.html" class="btn btn--white">Tư vấn cài đặt cùng AI</a>
+      </div>
+    </section>
+
+    <!-- Banner AI (có sẵn trong project) -->
+    <section class="ai-banner">
+      <div class="ai-banner__left">
+        <span class="ai-banner__icon">
+          <i data-lucide="sparkles"></i>
+        </span>
+        <div>
+          <h3>Kết nối liền mạch, trải nghiệm trọn vẹn.</h3>
+          <p>Cần hỗ trợ lựa chọn hoặc kiểm tra đơn hàng? Hãy để chuyên gia AI đồng hành cùng bạn.</p>
+        </div>
+      </div>
+      <a href="./Assistant.html" class="btn btn--white">
+        <i data-lucide="arrow-right"></i>
+        Tư vấn cùng AI
+      </a>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© 2026 CTTSHOP · Công nghệ được chọn lọc kỹ lưỡng.</span>
+      <ul>
+        <li><a href="#">Trợ giúp</a></li>
+        <li><a href="#">Vận chuyển &amp; đổi trả</a></li>
+        <li><a href="#">Quyền riêng tư</a></li>
+        <li><a href="#">Điều khoản</a></li>
+      </ul>
+    </div>
+  </footer>
+
+</body>
+
+</html>
