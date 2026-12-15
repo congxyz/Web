@@ -1,0 +1,156 @@
+
+/* Account Dropdown */
+.account-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.account-dropdown {
+    position: absolute;
+    z-index: 999;
+
+    top: calc(100% + 18px);
+    right: -114px;
+
+    width: 260px;
+    min-height: 328px;
+    padding: 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+
+    background: #FFFFFF;
+    border: 1px solid #E4EAF1;
+    border-radius: 16px;
+
+    box-shadow: 0 8px 28px rgba(29, 78, 132, 0.12549);
+}
+
+.account-dropdown[hidden] {
+    display: none;
+}
+
+@keyframes dropdown-in {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Account Invitation */
+.account-invitation {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.account-invitation h2 {
+    margin: 0;
+    width: 100%;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    color: #202938;
+}
+
+.account-invitation p {
+    margin: 0;
+    width: 100%;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 400;
+    color: #64748B;
+}
+
+/* Divider */
+.account-dropdown .divider {
+    width: 100%;
+    height: 1px;
+    flex: 0 0 1px;
+    background: #E4EAF1;
+}
+
+/* Menu Item */
+.account-dropdown .menu-item {
+    width: 100%;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: #202938;
+    text-decoration: none;
+    border-radius: 7px;
+
+    transition: color .16s ease, background .16s ease;
+}
+
+.account-dropdown .menu-item > svg:first-child {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    color: #64748B;
+    stroke-width: 1.8;
+}
+
+.account-dropdown .menu-item span {
+    flex: 1;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 400;
+}
+
+.account-dropdown .menu-item .item-chevron {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    color: #64748B;
+    stroke-width: 1.8;
+}
+
+.account-dropdown .menu-item:hover {
+    color: #2878D0;
+}
+
+.account-dropdown .menu-item:hover > svg:first-child,
+.account-dropdown .menu-item:hover .item-chevron {
+    color: #2878D0;
+}
+
+/* Login Active */
+.account-dropdown .menu-item-primary {
+    color: #2878D0;
+}
+
+.account-dropdown .menu-item-primary > svg:first-child {
+    color: #2878D0;
+}
+
+.account-dropdown .menu-item-primary span {
+    font-weight: 600;
+}
+
+/* Bottom Note */
+.dropdown-note {
+    margin: 0;
+    width: 100%;
+    color: #64748B;
+    font-size: 10px;
+    line-height: 15px;
+    font-weight: 400;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .account-dropdown {
+        right: -4px;
+    }
+}
