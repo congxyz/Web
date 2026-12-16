@@ -28,6 +28,7 @@
         document.body.appendChild(script1);
 
         const script = document.createElement("script");
+        script.type = "module";
         script.src = "/Frontend/Js/Pages/checkout.js";
         document.body.appendChild(script);
       });
@@ -92,7 +93,7 @@
         <!-- Gợi ý đăng nhập nhanh -->
         <div class="account-banner">
           <i data-lucide="user-round"></i>
-          <span>Đã có tài khoản? <a href="./Register.html">Đăng nhập để thanh toán nhanh hơn →</a></span>
+          <span>Đã có tài khoản? <a href="./Login.html?redirect=/Frontend/Pages/checkout.html">Đăng nhập để thanh toán nhanh hơn →</a></span>
         </div>
 
         <!-- 01 Thông tin liên lạc -->

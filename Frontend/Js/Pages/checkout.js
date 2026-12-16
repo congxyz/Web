@@ -1,10 +1,9 @@
 /* CTTSHOP – Trang Thanh toán (Giai đoạn 2):
- * - Đọc & quản lý trực tiếp giỏ hàng từ localStorage ở cột phải
- * - Tính tổng tiền theo phương thức giao hàng (Tiêu chuẩn miễn phí / Hỏa tốc 50.000₫)
- * - Chuyển đổi phương thức thanh toán (Mastercard/Quốc tế: Visa & PayPal, Tài khoản ngân hàng, COD)
- * - Chọn địa chỉ sau sáp nhập 2025 (34 Tỉnh/Thành -> Quận/Huyện lọc khu vực -> Phường/Xã mới)
- * - Kiểm tra hợp lệ thông tin & hoàn tất đặt hàng
+ * - Đọc giỏ hàng & gửi đơn hàng trực tiếp lên Backend API (POST /api/orders) để lưu vào PostgreSQL và trừ tồn kho phiên bản
  */
+import { createOrder } from '../../Service/OrderService.js';
+import { getStoredUser } from '../../Service/UserService.js';
+
 (() => {
   'use strict';
 
@@ -734,7 +733,7 @@
         if (e.target && e.target.id) setFieldError(e.target.id, '');
       });
 
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const cart = getCart();
         if (cart.length === 0) {
@@ -743,43 +742,88 @@
         }
         if (!validateForm()) return;
 
-        const subtotal = calcSubtotal(cart);
-        const shippingFee = getShippingFee(cart);
         const addressParts = [
           $('address').value.trim(),
           getSelectedLabel('ward'),
           getSelectedLabel('city')
         ].filter(Boolean);
 
-        const order = {
-          code: `#CTT-${String(Date.now()).slice(-6)}`,
-          createdAt: new Date().toISOString(),
+        const placeBtn = $('placeOrderBtn');
+        const placeLabel = $('placeOrderLabel');
+        const oldLabelText = placeLabel ? placeLabel.textContent : '';
+
+        const payload = {
           email: $('email').value.trim(),
           fullName: `${$('lastName').value.trim()} ${$('firstName').value.trim()}`.trim(),
           phone: $('phone').value.trim(),
           fullAddress: addressParts.join(', '),
           addressNote: $('addressNote').value.trim(),
           delivery: selectedDelivery,
-          shippingFee,
           payment: selectedPayment,
           cardSubMethod: selectedPayment === 'card' ? selectedCardSubMethod : '',
           paypalEmail: $('paypalEmail') ? $('paypalEmail').value.trim() : '',
           bankName: $('bankName') ? $('bankName').value : '',
-          items: cart,
-          totalQty: calcQty(cart),
-          subtotal,
-          total: subtotal + shippingFee
+          items: cart.map((item) => ({
+            productId: item.productId || null,
+            variantId: item.variantId || null,
+            slug: item.slug || '',
+            name: item.name,
+            colorName: item.colorName || '',
+            variantLabel: item.variantLabel || '',
+            qty: Number(item.qty) || 1
+          }))
         };
 
-        localStorage.setItem('lastOrder', JSON.stringify(order));
-        saveCart([]);
-        updateHeaderCartBadge(0);
-        showConfirmation(order);
+        try {
+          if (placeBtn) placeBtn.disabled = true;
+          if (placeLabel) placeLabel.textContent = 'Đang xử lý đơn hàng...';
+
+          const created = await createOrder(payload);
+
+          const confirmOrder = {
+            code: created.code,
+            email: created.email,
+            fullName: created.customerName,
+            phone: created.phone,
+            fullAddress: created.address,
+            delivery: created.delivery,
+            payment: created.payment,
+            cardSubMethod: created.paymentDetails?.cardSubMethod || '',
+            paypalEmail: created.paymentDetails?.paypalEmail || '',
+            bankName: created.paymentDetails?.bankName || '',
+            totalQty: (created.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0),
+            total: created.total
+          };
+
+          saveCart([]);
+          localStorage.removeItem('lastOrder');
+          updateHeaderCartBadge(0);
+          showConfirmation(confirmOrder);
+        } catch (err) {
+          alert(err.message || 'Không thể đặt hàng. Vui lòng thử lại.');
+          if (placeBtn) placeBtn.disabled = false;
+          if (placeLabel) placeLabel.textContent = oldLabelText;
+        }
       });
     }
   }
 
+  // ---------- Tự động điền thông tin người dùng đã đăng nhập ----------
+  function prefillLoggedInUser() {
+    const user = getStoredUser();
+    if (!user) return;
+    if ($('email') && !$('email').value) $('email').value = user.email || '';
+    if ($('phone') && !$('phone').value) $('phone').value = user.phone || '';
+    if ($('lastName') && !$('lastName').value && user.firstName) $('lastName').value = user.firstName;
+    if ($('firstName') && !$('firstName').value && user.lastName) $('firstName').value = user.lastName;
+    const banner = document.querySelector('.account-banner');
+    if (banner) {
+      banner.innerHTML = `<i data-lucide="user-check"></i><span>Đang đặt hàng với tài khoản <strong>${esc(user.fullName)}</strong> (${esc(user.email)})</span>`;
+    }
+  }
+
   // ---------- Khởi tạo ----------
+  prefillLoggedInUser();
   bindLocationSelectors();
   bindDeliveryOptions();
   bindPaymentTabs();

@@ -216,9 +216,13 @@
       </div>
       <form id="productForm" class="form-grid">
         <input type="hidden" id="productEditIndex" value="-1" />
-        <div class="form-field full">
+        <div class="form-field">
           <label for="fieldName">Tên sản phẩm</label>
           <input type="text" id="fieldName" required placeholder="VD: MacBook Pro 14&quot;" />
+        </div>
+        <div class="form-field">
+          <label for="fieldBrand">Thương hiệu</label>
+          <input type="text" id="fieldBrand" required placeholder="VD: Apple, Samsung, Dell..." />
         </div>
         <div class="form-field">
           <label for="fieldSku">Mã SKU</label>
@@ -232,19 +236,30 @@
           </select>
         </div>
         <div class="form-field">
-          <label for="fieldPrice">Giá bán (VNĐ)</label>
+          <label for="fieldPrice">Giá mặc định (VNĐ)</label>
           <input type="number" id="fieldPrice" step="1000" min="0" required placeholder="27990000" />
         </div>
         <div class="form-field">
-          <label for="fieldStock">Tồn kho</label>
+          <label for="fieldStock">Tồn kho mặc định</label>
           <input type="number" id="fieldStock" min="0" required placeholder="25" />
         </div>
-        <div class="form-field full">
+        <div class="form-field">
           <label for="fieldStatus">Trạng thái</label>
           <select id="fieldStatus">
             <option value="Published">Đang hiển thị</option>
             <option value="Draft">Bản nháp</option>
           </select>
+        </div>
+        <div class="form-field">
+          <label for="fieldImage">URL hình ảnh</label>
+          <input type="url" id="fieldImage" placeholder="https://..." />
+        </div>
+        <div class="form-field full">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <label style="margin:0;">Phiên bản màu sắc &amp; dung lượng / cấu hình (giá riêng từng phiên bản)</label>
+            <button type="button" class="btn btn-outline" id="addVariantRowBtn" style="padding:4px 10px;font-size:12px;">+ Thêm phiên bản</button>
+          </div>
+          <div id="variantsContainer" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;padding-right:4px;"></div>
         </div>
         <div class="modal-actions form-field full">
           <button type="button" class="btn btn-outline" id="cancelModalBtn">Hủy</button>
@@ -255,6 +270,6 @@
   </div>
 
   <div class="toast-container" id="toastContainer"></div>
-  <script src="../Js/Pages/admin-products.js" defer></script>
+  <script type="module" src="../Js/Pages/admin-products.js"></script>
 </body>
 </html>

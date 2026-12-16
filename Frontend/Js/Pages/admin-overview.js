@@ -1,72 +1,21 @@
-/* CTTSHOP Quản trị - Logic trang Tổng quan */
+/* CTTSHOP Quản trị - Logic trang Tổng quan (dữ liệu thực từ PostgreSQL API) */
+import { getOverviewStats } from '../../Service/OrderService.js';
+import { getStoredUser, getToken } from '../../Service/UserService.js';
+
 (function () {
   'use strict';
 
-  const MONTHLY_REVENUE = [
-    { key: 'T1', full: 'Tháng 1/2026', amount: 1052500000, growth: '+4,2%', height: 50.4 },
-    { key: 'T2', full: 'Tháng 2/2026', amount: 1530000000, growth: '+6,1%', height: 73.2 },
-    { key: 'T3', full: 'Tháng 3/2026', amount: 1260000000, growth: '+3,8%', height: 60 },
-    { key: 'T4', full: 'Tháng 4/2026', amount: 1880000000, growth: '+7,5%', height: 90 },
-    { key: 'T5', full: 'Tháng 5/2026', amount: 1602500000, growth: '+5,4%', height: 76.8 },
-    { key: 'T6', full: 'Tháng 6/2026', amount: 2155000000, growth: '+8,9%', height: 103.2 },
-    { key: 'T7', full: 'Tháng 7/2026', amount: 1877500000, growth: '+6,2%', height: 90 },
-    { key: 'T8', full: 'Tháng 8/2026', amount: 2707500000, growth: '+9,4%', height: 129.6 },
-    { key: 'T9', full: 'Tháng 9/2026', amount: 2430000000, growth: '+8,1%', height: 116.4 },
-    { key: 'T10', full: 'Tháng 10/2026', amount: 2835000000, growth: '+10,6%', height: 135.6 },
-    { key: 'T11', full: 'Tháng 11/2026', amount: 2980000000, growth: '+11,2%', height: 142.8 },
-    { key: 'T12', full: 'Tháng 12/2026', amount: 3210750000, growth: '+12,8%', height: 153.6 }
-  ];
-
-  const RECENT_ORDERS = [
-    {
-      id: '#CTT-260418',
-      customer: 'Nguyễn Minh Anh',
-      items: 'MacBook Air 13" + iPhone 17 Pro',
-      date: '12/12/2026',
-      amount: '59.980.000₫',
-      status: 'Đang xử lý',
-      badge: 'info'
-    },
-    {
-      id: '#CTT-260417',
-      customer: 'Trần Hoàng Nam',
-      items: 'Samsung Galaxy S26',
-      date: '12/12/2026',
-      amount: '20.500.000₫',
-      status: 'Đang giao',
-      badge: 'info'
-    },
-    {
-      id: '#CTT-260415',
-      customer: 'Lê Thảo Linh',
-      items: 'Dell XPS 13',
-      date: '11/12/2026',
-      amount: '32.990.000₫',
-      status: 'Đã giao',
-      badge: 'success'
-    },
-    {
-      id: '#CTT-260412',
-      customer: 'Phạm Quốc Bảo',
-      items: 'Xiaomi 17 Ultra',
-      date: '11/12/2026',
-      amount: '29.890.000₫',
-      status: 'Tạm giữ',
-      badge: 'warning'
-    },
-    {
-      id: '#CTT-260409',
-      customer: 'Vũ Ngọc Hà',
-      items: 'ASUS Zenbook 14 OLED',
-      date: '10/12/2026',
-      amount: '22.990.000₫',
-      status: 'Đã giao',
-      badge: 'success'
-    }
-  ];
-
-  let selectedMonthIndex = MONTHLY_REVENUE.length - 1;
+  let MONTHLY_REVENUE = [];
+  let RECENT_ORDERS = [];
+  let selectedMonthIndex = 11;
   let visibleMonthsCount = 12;
+
+  const STATUS_META = {
+    pending: { label: 'Chờ duyệt', badge: 'info' },
+    in_transit: { label: 'Đang giao', badge: 'info' },
+    delivered: { label: 'Đã giao', badge: 'success' },
+    cancelled: { label: 'Đã hủy', badge: 'warning' }
+  };
 
   function showToast(message) {
     const container = document.getElementById('toastContainer');
@@ -79,7 +28,75 @@
   }
 
   function formatCurrency(value) {
-    return Number(value).toLocaleString('vi-VN') + '₫';
+    return `${(Number(value) || 0).toLocaleString('vi-VN')}₫`;
+  }
+
+  function formatShortMoney(value) {
+    const n = Number(value) || 0;
+    if (n >= 1e9) return `${(n / 1e9).toFixed(2).replace('.', ',')} tỷ₫`;
+    if (n >= 1e6) return `${(n / 1e6).toFixed(1).replace('.', ',')} tr₫`;
+    return formatCurrency(n);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function checkAdminAccess() {
+    const token = getToken();
+    const user = getStoredUser();
+    if (!token || !user || user.role !== 'admin') {
+      window.location.href = `/Frontend/Pages/Login.html?redirect=${encodeURIComponent(window.location.pathname)}`;
+      return false;
+    }
+    const nameEl = document.querySelector('.admin-user-name');
+    if (nameEl) nameEl.textContent = user.fullName || 'Quản trị viên';
+    const subEl = document.querySelector('.page-subtitle');
+    if (subEl) subEl.textContent = `Chào mừng trở lại, ${user.fullName}. Dưới đây là tình hình kinh doanh thực tế từ PostgreSQL.`;
+    return true;
+  }
+
+  function renderKpis(stats) {
+    const values = document.querySelectorAll('.metrics-grid .metric-value');
+    const deltas = document.querySelectorAll('.metrics-grid .metric-delta');
+    if (values[0]) {
+      values[0].textContent = formatShortMoney(stats.totalRevenue);
+      values[0].title = formatCurrency(stats.totalRevenue);
+    }
+    if (deltas[0]) deltas[0].textContent = 'Tổng doanh thu thực tế (không tính đơn hủy)';
+    if (values[1]) values[1].textContent = String(stats.totalOrders);
+    if (deltas[1]) deltas[1].textContent = `${stats.deliveredOrders} đã giao · ${stats.pendingOrders} chờ duyệt`;
+    if (values[2]) values[2].textContent = String(stats.totalCustomers);
+    if (deltas[2]) deltas[2].textContent = 'Tài khoản khách hàng trong PostgreSQL';
+    if (values[3]) {
+      const rate = stats.totalOrders > 0 ? ((stats.deliveredOrders / stats.totalOrders) * 100).toFixed(1).replace('.', ',') : '0,0';
+      values[3].textContent = `${rate}%`;
+    }
+    if (deltas[3]) deltas[3].textContent = 'Tỷ lệ giao hàng thành công';
+
+    // Category donut
+    const donutTotal = document.querySelector('.donut-total');
+    if (donutTotal) donutTotal.textContent = String(stats.totalOrders);
+
+    const laptopPct = stats.categoryShare?.laptop ?? 50;
+    const phonePct = stats.categoryShare?.phone ?? 50;
+    const pctEls = document.querySelectorAll('.legend-pct');
+    if (pctEls[0]) pctEls[0].textContent = `${laptopPct}%`;
+    if (pctEls[1]) pctEls[1].textContent = `${phonePct}%`;
+
+    const circles = document.querySelectorAll('.donut-svg circle');
+    if (circles[1]) {
+      const circumference = 2 * Math.PI * 66;
+      const dash = Math.round((laptopPct / 100) * circumference);
+      circles[1].setAttribute('stroke-dasharray', `${dash} ${Math.round(circumference)}`);
+    }
+
+    const guidanceDesc = document.querySelector('.guidance-desc');
+    if (guidanceDesc) {
+      guidanceDesc.textContent = `${stats.pendingOrders} đơn hàng chờ duyệt · ${stats.inTransitOrders} đơn đang giao · ${stats.lowStockProducts} sản phẩm sắp hết hàng`;
+    }
   }
 
   function renderBars() {
@@ -87,12 +104,12 @@
     const totalEl = document.getElementById('selectedMonthTotal');
     const growthEl = document.getElementById('selectedMonthGrowth');
     const footnoteEl = document.getElementById('chartFootnote');
-    if (!barsEl) return;
+    if (!barsEl || MONTHLY_REVENUE.length === 0) return;
 
-    const sliceStart = MONTHLY_REVENUE.length - visibleMonthsCount;
+    const sliceStart = Math.max(0, MONTHLY_REVENUE.length - visibleMonthsCount);
     const visibleData = MONTHLY_REVENUE.slice(sliceStart);
 
-    if (selectedMonthIndex < sliceStart) {
+    if (selectedMonthIndex < sliceStart || selectedMonthIndex >= MONTHLY_REVENUE.length) {
       selectedMonthIndex = MONTHLY_REVENUE.length - 1;
     }
 
@@ -101,19 +118,18 @@
         const actualIndex = sliceStart + idx;
         const activeClass = actualIndex === selectedMonthIndex ? 'is-selected' : '';
         return `
-          <div class="month-col ${activeClass}" data-month-index="${actualIndex}" title="${item.full}: ${formatCurrency(item.amount)}">
+          <div class="month-col ${activeClass}" data-month-index="${actualIndex}" title="${esc(item.full)}: ${formatCurrency(item.amount)}">
             <div class="month-bar" style="height: ${item.height}px;"></div>
-            <span class="month-label">${item.key}</span>
-          </div>
-        `;
+            <span class="month-label">${esc(item.key)}</span>
+          </div>`;
       })
       .join('');
 
     const current = MONTHLY_REVENUE[selectedMonthIndex];
     if (totalEl) totalEl.textContent = formatCurrency(current.amount);
-    if (growthEl) growthEl.textContent = `↗ ${current.growth.replace('+', '')}`;
+    if (growthEl) growthEl.textContent = `↗ ${String(current.growth).replace('+', '')}`;
     if (footnoteEl) {
-      footnoteEl.textContent = `${visibleMonthsCount} tháng gần nhất · Đang chọn ${current.full} · Dữ liệu minh họa`;
+      footnoteEl.textContent = `${visibleMonthsCount} tháng gần nhất · Đang chọn ${current.full} (${current.ordersCount} đơn) · Dữ liệu trực tiếp từ PostgreSQL`;
     }
 
     barsEl.querySelectorAll('.month-col').forEach((col) => {
@@ -128,37 +144,46 @@
     const tbody = document.getElementById('recentOrdersBody');
     if (!tbody) return;
 
-    tbody.innerHTML = RECENT_ORDERS.map(
-      (order) => `
-      <tr>
-        <td><a href="#order-${order.id}" class="order-id-link">${order.id}</a></td>
-        <td>
-          <div class="customer-name">${order.customer}</div>
-          <div class="customer-items">${order.items}</div>
-        </td>
-        <td>${order.date}</td>
-        <td>${order.amount}</td>
-        <td><span class="status-badge ${order.badge}">${order.status}</span></td>
-        <td style="text-align: right;">
-          <button class="icon-btn" type="button" aria-label="Tùy chọn đơn hàng" data-order-action="${order.id}">
-            <i data-lucide="ellipsis"></i>
-          </button>
-        </td>
-      </tr>
-    `
-    ).join('');
+    if (RECENT_ORDERS.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Chưa có đơn hàng nào.</td></tr>';
+      return;
+    }
 
-    tbody.querySelectorAll('[data-order-action]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        showToast(`Đang xem tùy chọn cho đơn ${btn.dataset.orderAction}`);
-      });
-    });
+    tbody.innerHTML = RECENT_ORDERS.map((order) => {
+      const meta = STATUS_META[order.orderStatus] || STATUS_META.pending;
+      const itemsText = (order.items || []).map((it) => it.name).join(' + ');
+      return `
+        <tr>
+          <td><a href="admin-orders.html" class="order-id-link">${esc(order.code)}</a></td>
+          <td>
+            <div class="customer-name">${esc(order.customerName)}</div>
+            <div class="customer-items">${esc(itemsText)}</div>
+          </td>
+          <td>${esc(order.dateLabel)}</td>
+          <td>${formatCurrency(order.total)}</td>
+          <td><span class="status-badge ${meta.badge}">${esc(meta.label)}</span></td>
+          <td style="text-align: right;">
+            <a class="icon-btn" href="admin-orders.html" aria-label="Quản lý đơn hàng">
+              <i data-lucide="ellipsis"></i>
+            </a>
+          </td>
+        </tr>`;
+    }).join('');
+
+    if (window.lucide) window.lucide.createIcons();
   }
 
   function exportOverviewCsv() {
     const headers = ['Mã đơn', 'Khách hàng', 'Sản phẩm', 'Ngày đặt', 'Tổng tiền', 'Trạng thái'];
     const rows = RECENT_ORDERS.map((o) =>
-      [o.id, o.customer, o.items, o.date, o.amount, o.status]
+      [
+        o.code,
+        o.customerName,
+        (o.items || []).map((it) => it.name).join(' + '),
+        o.dateLabel,
+        o.total,
+        (STATUS_META[o.orderStatus] || STATUS_META.pending).label
+      ]
         .map((v) => `"${String(v).replace(/"/g, '""')}"`)
         .join(',')
     );
@@ -177,28 +202,19 @@
     const sidebar = document.getElementById('adminSidebar');
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     if (mobileMenuBtn && sidebar) {
-      mobileMenuBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('is-open');
-      });
+      mobileMenuBtn.addEventListener('click', () => sidebar.classList.toggle('is-open'));
     }
 
-    const rangeSelect = document.getElementById('chartRangeSelect');
-    if (rangeSelect) {
-      rangeSelect.addEventListener('change', (e) => {
-        visibleMonthsCount = Number(e.target.value);
-        renderBars();
-      });
-    }
+    document.getElementById('chartRangeSelect')?.addEventListener('change', (e) => {
+      visibleMonthsCount = Number(e.target.value);
+      renderBars();
+    });
 
-    const exportBtn = document.getElementById('exportReportBtn');
-    if (exportBtn) {
-      exportBtn.addEventListener('click', exportOverviewCsv);
-    }
+    document.getElementById('exportReportBtn')?.addEventListener('click', exportOverviewCsv);
 
-    const notifBtn = document.getElementById('notificationBtn');
-    if (notifBtn) {
-      notifBtn.addEventListener('click', () => showToast('Có 3 thông báo mới đang chờ xử lý'));
-    }
+    document.getElementById('notificationBtn')?.addEventListener('click', () => {
+      showToast('Hệ thống đang đồng bộ dữ liệu trực tiếp từ PostgreSQL');
+    });
 
     document.querySelectorAll('[data-placeholder-nav]').forEach((el) => {
       el.addEventListener('click', (e) => {
@@ -208,12 +224,22 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    renderBars();
-    renderRecentOrders();
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (!checkAdminAccess()) return;
     initEvents();
-    if (window.lucide) {
-      window.lucide.createIcons();
+    try {
+      const stats = await getOverviewStats();
+      MONTHLY_REVENUE = stats.monthlyRevenue || [];
+      RECENT_ORDERS = stats.recentOrders || [];
+      // Select last month with revenue or December
+      const lastActiveIdx = [...MONTHLY_REVENUE].reverse().findIndex((m) => m.amount > 0);
+      selectedMonthIndex = lastActiveIdx >= 0 ? MONTHLY_REVENUE.length - 1 - lastActiveIdx : MONTHLY_REVENUE.length - 1;
+      renderKpis(stats);
+      renderBars();
+      renderRecentOrders();
+    } catch (err) {
+      showToast(err.message || 'Không thể tải dữ liệu tổng quan.');
     }
+    if (window.lucide) window.lucide.createIcons();
   });
 })();

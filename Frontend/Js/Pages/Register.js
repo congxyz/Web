@@ -1,4 +1,6 @@
-// CTT - Xử lý tương tác trang đăng ký
+// CTT - Xử lý đăng ký tài khoản kết nối Backend API (Bcrypt + JWT)
+import { register } from '../../Service/UserService.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   if (window.lucide) window.lucide.createIcons();
 
@@ -12,12 +14,13 @@ document.addEventListener('DOMContentLoaded', () => {
     confirmPassword: document.getElementById('confirm-password')
   };
   const terms = document.getElementById('terms');
+  const marketing = document.getElementById('marketing');
   const termsError = document.getElementById('terms-error');
   const message = document.getElementById('form-message');
   const strengthBars = document.querySelectorAll('.password-strength span');
   const strengthLabel = document.getElementById('strength-label');
+  const submitBtn = form.querySelector('.submit-button');
 
-  // Hiện / ẩn mật khẩu cho từng ô nhập
   document.querySelectorAll('.toggle-password').forEach((button) => {
     button.addEventListener('click', () => {
       const input = document.getElementById(button.dataset.target);
@@ -40,9 +43,9 @@ document.addEventListener('DOMContentLoaded', () => {
     Object.values(fields).forEach((input) => setError(input, ''));
     termsError.textContent = '';
     message.textContent = '';
+    message.style.color = '';
   }
 
-  // Đánh giá độ mạnh mật khẩu theo độ dài và nhóm ký tự
   fields.password.addEventListener('input', () => {
     const value = fields.password.value;
     let score = 0;
@@ -60,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     clearErrors();
     let valid = true;
@@ -112,8 +115,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!valid) return;
 
-    // Demo giao diện: thay phần này bằng lời gọi API đăng ký từ Backend.
-    message.textContent = 'Thông tin hợp lệ. Hãy kết nối API Backend để tạo tài khoản.';
+    try {
+      submitBtn.disabled = true;
+      message.style.color = '#2878D0';
+      message.textContent = 'Đang tạo tài khoản và mã hóa bảo mật...';
+
+      await register({
+        firstName: fields.firstName.value.trim(),
+        lastName: fields.lastName.value.trim(),
+        email: emailValue,
+        phone: phoneValue,
+        password,
+        marketingOptIn: Boolean(marketing && marketing.checked)
+      });
+
+      message.style.color = '#16A34A';
+      message.textContent = 'Tạo tài khoản thành công! Đang chuyển hướng...';
+
+      setTimeout(() => {
+        window.location.href = '/Frontend/Pages/my-account.html';
+      }, 600);
+    } catch (err) {
+      message.style.color = '#DC2626';
+      message.textContent = err.message || 'Không thể đăng ký tài khoản.';
+    } finally {
+      submitBtn.disabled = false;
+    }
   });
 
   document.querySelectorAll('[data-provider]').forEach((button) => {

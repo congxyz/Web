@@ -30,7 +30,11 @@
             ]).then(function() {
                 const script = document.createElement("script");
                 script.src = "Js/Components/Header.js";
-                document.body.appendChild(script);;
+                document.body.appendChild(script);
+                const homeScript = document.createElement("script");
+                homeScript.type = "module";
+                homeScript.src = "Js/Pages/home.js";
+                document.body.appendChild(homeScript);
             })
         });
     </script>

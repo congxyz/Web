@@ -1,16 +1,19 @@
-// CTT Login interactions
+// CTT Login interactions – Connected to Express JWT + Bcrypt Backend API
+import { login } from '../../Service/UserService.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   if (window.lucide) window.lucide.createIcons();
 
   const form = document.getElementById('login-form');
   const email = document.getElementById('email');
   const password = document.getElementById('password');
+  const remember = document.getElementById('remember');
   const emailError = document.getElementById('email-error');
   const passwordError = document.getElementById('password-error');
   const formMessage = document.getElementById('form-message');
   const togglePassword = document.querySelector('.toggle-password');
+  const submitBtn = form.querySelector('.submit-button');
 
-  // Show / hide password
   togglePassword.addEventListener('click', () => {
     const isHidden = password.type === 'password';
     password.type = isHidden ? 'text' : 'password';
@@ -26,9 +29,10 @@ document.addEventListener('DOMContentLoaded', () => {
     email.classList.remove('invalid');
     password.classList.remove('invalid');
     formMessage.textContent = '';
+    formMessage.style.color = '';
   }
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     clearErrors();
 
@@ -58,8 +62,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!valid) return;
 
-    // Demo only: connect this part to your Node.js / Java backend login API.
-    formMessage.textContent = 'Thông tin hợp lệ. Hãy kết nối API backend để xác thực tài khoản.';
+    try {
+      submitBtn.disabled = true;
+      formMessage.style.color = '#2878D0';
+      formMessage.textContent = 'Đang xác thực tài khoản...';
+
+      const { user } = await login(
+        { email: emailValue, password: password.value },
+        remember ? remember.checked : true
+      );
+
+      formMessage.style.color = '#16A34A';
+      formMessage.textContent = `Đăng nhập thành công! Chào mừng ${user.fullName}.`;
+
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get('redirect');
+
+      setTimeout(() => {
+        if (redirect) {
+          window.location.href = redirect;
+        } else if (user.role === 'admin') {
+          window.location.href = '/Frontend/Pages/admin-overview.html';
+        } else {
+          window.location.href = '/Frontend/index.html';
+        }
+      }, 500);
+    } catch (err) {
+      formMessage.style.color = '#DC2626';
+      formMessage.textContent = err.message || 'Đăng nhập thất bại. Vui lòng thử lại.';
+    } finally {
+      submitBtn.disabled = false;
+    }
   });
 
   document.querySelectorAll('[data-provider]').forEach((button) => {
