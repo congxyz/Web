@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Overview · TECHZONE Admin</title>
+  <title>Tổng quan · CTT Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -17,44 +17,44 @@
     <aside class="admin-sidebar" id="adminSidebar">
       <a href="admin-overview.html" class="brand">
         <span class="brand-mark"><i data-lucide="zap"></i></span>
-        <span class="brand-name">TECHZONE</span>
+        <span class="brand-name">CTT</span>
       </a>
 
-      <nav class="workspace-nav" aria-label="Workspace navigation">
-        <span class="sidebar-section-label">Workspace</span>
+      <nav class="workspace-nav" aria-label="Điều hướng quản trị">
+        <span class="sidebar-section-label">Không gian làm việc</span>
         <a href="admin-overview.html" class="nav-item is-active">
           <i data-lucide="layout-dashboard"></i>
-          <span>Overview</span>
+          <span>Tổng quan</span>
         </a>
         <a href="admin-products.html" class="nav-item">
           <i data-lucide="package"></i>
-          <span>Products</span>
+          <span>Sản phẩm</span>
         </a>
-        <a href="#orders" class="nav-item" data-placeholder-nav="Orders">
+        <a href="#orders" class="nav-item" data-placeholder-nav="Đơn hàng">
           <i data-lucide="shopping-bag"></i>
-          <span>Orders</span>
+          <span>Đơn hàng</span>
         </a>
-        <a href="#customers" class="nav-item" data-placeholder-nav="Customers">
+        <a href="#customers" class="nav-item" data-placeholder-nav="Khách hàng">
           <i data-lucide="users"></i>
-          <span>Customers</span>
+          <span>Khách hàng</span>
         </a>
       </nav>
 
       <div class="store-links">
-        <span class="sidebar-section-label">Store</span>
+        <span class="sidebar-section-label">Cửa hàng</span>
         <a href="../index.html" class="store-link-item">
           <i data-lucide="arrow-up-right"></i>
-          <span>View storefront</span>
+          <span>Xem cửa hàng</span>
         </a>
-        <a href="#settings" class="store-link-item" data-placeholder-nav="Settings">
+        <a href="#settings" class="store-link-item" data-placeholder-nav="Cài đặt">
           <i data-lucide="settings"></i>
-          <span>Settings</span>
+          <span>Cài đặt</span>
         </a>
       </div>
 
       <div class="store-status-card">
-        <span class="status-badge success">Store is live</span>
-        <p class="store-status-sub">All systems operational</p>
+        <span class="status-badge success">Đang hoạt động</span>
+        <p class="store-status-sub">Mọi hệ thống bình thường</p>
       </div>
     </aside>
 
@@ -62,13 +62,13 @@
     <div class="admin-workspace">
       <header class="admin-header">
         <div class="header-left">
-          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu">
             <i data-lucide="menu"></i>
           </button>
-          <div class="breadcrumb">Workspace / <strong>Overview</strong></div>
+          <div class="breadcrumb">Không gian làm việc / <strong>Tổng quan</strong></div>
         </div>
         <div class="header-right">
-          <button class="icon-btn" id="notificationBtn" aria-label="Notifications">
+          <button class="icon-btn" id="notificationBtn" aria-label="Thông báo">
             <i data-lucide="bell"></i>
           </button>
           <div class="admin-profile">
@@ -82,12 +82,12 @@
         <!-- Management Introduction -->
         <section class="management-intro">
           <div class="intro-text">
-            <h1 class="page-title">Your store, at a glance.</h1>
-            <p class="page-subtitle">Welcome back, Alex. Here's how TECHZONE is doing.</p>
+            <h1 class="page-title">Tổng quan cửa hàng.</h1>
+            <p class="page-subtitle">Chào mừng trở lại, Alex. Tình hình kinh doanh của CTT hôm nay.</p>
           </div>
           <button class="btn btn-outline" id="exportReportBtn">
             <i data-lucide="download"></i>
-            <span>Export report</span>
+            <span>Xuất báo cáo</span>
           </button>
         </section>
 
@@ -95,47 +95,47 @@
         <div class="reporting-period">
           <button class="control-pill" id="periodSelectorBtn" type="button">
             <i data-lucide="calendar-days"></i>
-            <span>November 2026</span>
+            <span>Tháng 11/2026</span>
           </button>
-          <span class="reporting-note">Compared with October 2026</span>
+          <span class="reporting-note">So với tháng 10/2026</span>
         </div>
 
         <!-- Key Metrics -->
-        <section class="metrics-grid cols-4" aria-label="Key metrics">
+        <section class="metrics-grid cols-4" aria-label="Chỉ số chính">
           <article class="metric-card">
             <div class="metric-label-row">
-              <span class="metric-label">Total revenue</span>
+              <span class="metric-label">Tổng doanh thu</span>
               <i data-lucide="dollar-sign"></i>
             </div>
             <div class="metric-value">$128,430</div>
-            <div class="metric-delta">↗ 12.8% vs. last month</div>
+            <div class="metric-delta">↗ 12.8% so với tháng trước</div>
           </article>
 
           <article class="metric-card">
             <div class="metric-label-row">
-              <span class="metric-label">Orders</span>
+              <span class="metric-label">Đơn hàng</span>
               <i data-lucide="shopping-bag"></i>
             </div>
             <div class="metric-value">248</div>
-            <div class="metric-delta">↗ 8.2% vs. last month</div>
+            <div class="metric-delta">↗ 8.2% so với tháng trước</div>
           </article>
 
           <article class="metric-card">
             <div class="metric-label-row">
-              <span class="metric-label">Customers</span>
+              <span class="metric-label">Khách hàng</span>
               <i data-lucide="users"></i>
             </div>
             <div class="metric-value">1,842</div>
-            <div class="metric-delta">↗ 6.4% vs. last month</div>
+            <div class="metric-delta">↗ 6.4% so với tháng trước</div>
           </article>
 
           <article class="metric-card">
             <div class="metric-label-row">
-              <span class="metric-label">Conversion rate</span>
+              <span class="metric-label">Tỷ lệ chuyển đổi</span>
               <i data-lucide="mouse-pointer-2"></i>
             </div>
             <div class="metric-value">3.42%</div>
-            <div class="metric-delta">↗ 0.6 pts vs. last month</div>
+            <div class="metric-delta">↗ 0.6 điểm so với tháng trước</div>
           </article>
         </section>
 
@@ -145,12 +145,12 @@
           <div class="analytics-card">
             <div class="card-heading-row">
               <div>
-                <h2 class="card-title">Revenue overview</h2>
-                <p class="card-subtitle">A good month, moving forward.</p>
+                <h2 class="card-title">Tổng quan doanh thu</h2>
+                <p class="card-subtitle">Tăng trưởng ổn định qua từng tháng.</p>
               </div>
-              <select class="control-pill" id="chartRangeSelect" aria-label="Select chart range">
-                <option value="12">12 months</option>
-                <option value="6">6 months</option>
+              <select class="control-pill" id="chartRangeSelect" aria-label="Chọn khoảng thời gian">
+                <option value="12">12 tháng</option>
+                <option value="6">6 tháng</option>
               </select>
             </div>
 
@@ -170,19 +170,19 @@
             </div>
 
             <p class="chart-footnote" id="chartFootnote">
-              Trailing 12 months · Nov 2026 selected · Illustrative data
+              12 tháng gần nhất · Đang chọn Thg 11/2026 · Dữ liệu minh họa
             </p>
           </div>
 
           <!-- Sales by Category -->
           <div class="analytics-card">
             <div>
-              <h2 class="card-title">Sales by category</h2>
-              <p class="card-subtitle">Share of revenue · November</p>
+              <h2 class="card-title">Doanh thu theo danh mục</h2>
+              <p class="card-subtitle">Tỷ trọng doanh thu · Tháng 11</p>
             </div>
 
             <div class="donut-wrapper">
-              <svg class="donut-svg" viewBox="0 0 162 162" aria-label="Sales by category chart">
+              <svg class="donut-svg" viewBox="0 0 162 162" aria-label="Biểu đồ doanh thu theo danh mục">
                 <circle cx="81" cy="81" r="66" fill="none" stroke="#EAF4FF" stroke-width="18"></circle>
                 <circle
                   cx="81"
@@ -197,19 +197,19 @@
               </svg>
               <div class="donut-center">
                 <span class="donut-total">248</span>
-                <span class="donut-caption">total orders</span>
+                <span class="donut-caption">tổng đơn</span>
               </div>
             </div>
 
             <div class="legend-list">
               <div class="legend-item">
                 <span class="legend-dot primary"></span>
-                <span class="legend-name">Laptops</span>
+                <span class="legend-name">Laptop</span>
                 <span class="legend-pct">62%</span>
               </div>
               <div class="legend-item">
                 <span class="legend-dot soft"></span>
-                <span class="legend-name">Smartphones</span>
+                <span class="legend-name">Điện thoại</span>
                 <span class="legend-pct">38%</span>
               </div>
             </div>
@@ -220,21 +220,21 @@
         <section class="surface-card">
           <div class="table-card-header">
             <div>
-              <h2 class="card-title">Recent orders</h2>
-              <p class="card-subtitle">The latest from your store.</p>
+              <h2 class="card-title">Đơn hàng gần đây</h2>
+              <p class="card-subtitle">Các đơn hàng mới nhất từ cửa hàng.</p>
             </div>
-            <a href="#orders" class="link-action" data-placeholder-nav="Orders">View all orders →</a>
+            <a href="#orders" class="link-action" data-placeholder-nav="Đơn hàng">Xem tất cả →</a>
           </div>
 
           <div class="table-responsive">
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>Order</th>
-                  <th>Customer</th>
-                  <th>Date</th>
-                  <th>Amount</th>
-                  <th>Status</th>
+                  <th>Mã đơn</th>
+                  <th>Khách hàng</th>
+                  <th>Ngày đặt</th>
+                  <th>Tổng tiền</th>
+                  <th>Trạng thái</th>
                   <th></th>
                 </tr>
               </thead>
@@ -248,17 +248,17 @@
           <div class="guidance-left">
             <span class="guidance-icon"><i data-lucide="package-check"></i></span>
             <div>
-              <div class="guidance-title">A few things to keep moving.</div>
-              <div class="guidance-desc">12 orders ready to fulfill · 3 products low on stock · 2 returns awaiting review</div>
+              <div class="guidance-title">Một số việc cần xử lý.</div>
+              <div class="guidance-desc">12 đơn hàng chờ giao · 3 sản phẩm sắp hết hàng · 2 yêu cầu hoàn trả chờ duyệt</div>
             </div>
           </div>
-          <a href="#orders" class="btn btn-outline" data-placeholder-nav="Orders">Manage orders</a>
+          <a href="#orders" class="btn btn-outline" data-placeholder-nav="Đơn hàng">Quản lý đơn hàng</a>
         </section>
       </main>
 
       <footer class="admin-footer">
-        <span>TECHZONE Admin · Illustrative store data · USD</span>
-        <a href="#help" data-placeholder-nav="Help center">Help center ↗</a>
+        <span>CTT Admin · Dữ liệu minh họa · USD</span>
+        <a href="#help" data-placeholder-nav="Trung tâm hỗ trợ">Trung tâm hỗ trợ ↗</a>
       </footer>
     </div>
   </div>
