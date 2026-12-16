@@ -30,6 +30,7 @@
         script1.src = "/Frontend/Js/Components/Header.js";
         script1.onload = function () {
           const script = document.createElement("script");
+          script.type = "module";
           script.src = "/Frontend/Js/Pages/productdetail.js";
           document.body.appendChild(script);
         };

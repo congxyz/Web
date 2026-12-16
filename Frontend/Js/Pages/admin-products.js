@@ -1,4 +1,12 @@
-/* CTTSHOP Quản trị - Logic trang Quản lý sản phẩm */
+/* CTTSHOP Quản trị - Quản lý sản phẩm & biến thể giá (kết nối PostgreSQL API) */
+import {
+  getAllProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct
+} from '../../Service/ProductService.js';
+import { getStoredUser, getToken } from '../../Service/UserService.js';
+
 (function () {
   'use strict';
 
@@ -20,104 +28,30 @@
       '<svg xmlns="http://www.w3.org/2000/svg" width="116" height="104" viewBox="0 0 116 104"><rect width="116" height="104" rx="16" fill="#EAF4FF"/><rect x="30" y="28" width="56" height="38" rx="4" fill="#2878D0" opacity="0.2" stroke="#2878D0" stroke-width="2"/><path d="M22 72h72" stroke="#2878D0" stroke-width="3" stroke-linecap="round"/></svg>'
     );
 
-  const PRODUCTS = [
-    {
-      name: 'MacBook Air 13"',
-      sku: 'CTT-MBA-13',
-      category: 'Laptop',
-      price: 27990000,
-      stock: 48,
-      status: 'Published',
-      img: 'https://ttcenter.com.vn/uploads/product/qpyjh8ry-2549-macbook-air-m5-13-inch-2026-10cpu-8gpu-16gb-512gb-new.jpg'
-    },
-    {
-      name: 'Dell XPS 13',
-      sku: 'CTT-XPS-13',
-      category: 'Laptop',
-      price: 32990000,
-      stock: 26,
-      status: 'Published',
-      img: 'https://ttcenter.com.vn/uploads/product/g6fcd9op-3421-dell-xps-13-dx13260-2026-core-5-320-8gb-512gb-13-4-2-5k-touch-new.jpg'
-    },
-    {
-      name: 'ASUS Zenbook 14 OLED',
-      sku: 'CTT-ZEN-14',
-      category: 'Laptop',
-      price: 22990000,
-      stock: 34,
-      status: 'Published',
-      img: 'https://ttcenter.com.vn/uploads/product/iixmc2wj-1909-asus-zenbook-14-oled-ux3405-2025-ultra-9-285h-ram-32gb-ssd-1tb-14-3k-oled-120hz-new.jpg'
-    },
-    {
-      name: 'Lenovo Yoga 7 14"',
-      sku: 'CTT-YOGA-7',
-      category: 'Laptop',
-      price: 21990000,
-      stock: 19,
-      status: 'Published',
-      img: 'https://ttcenter.com.vn/uploads/product/7ze5katp-2442-lenovo-yoga-7-2-in-1-14iml9-core-ultra-7-155h-32gb-1tb-intel-arc-14-inch-2-8k-wqxga-120hz-new.jpg'
-    },
-    {
-      name: 'HP Spectre x360 14"',
-      sku: 'CTT-SPECTRE-14',
-      category: 'Laptop',
-      price: 37990000,
-      stock: 12,
-      status: 'Published',
-      img: FALLBACK_SVG
-    },
-    {
-      name: 'MacBook Pro 14"',
-      sku: 'CTT-MBP-14',
-      category: 'Laptop',
-      price: 45990000,
-      stock: 31,
-      status: 'Published',
-      img: 'https://ttcenter.com.vn/uploads/product/5kqgin1j-1887-macbook-pro-14inch-m2-pro-16gb-1tb-like-new.jpg'
-    },
-    {
-      name: 'iPhone 17 Pro',
-      sku: 'CTT-IP17-PRO',
-      category: 'Smartphone',
-      price: 31990000,
-      stock: 64,
-      status: 'Published',
-      img: 'https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-256-gb.png'
-    },
-    {
-      name: 'Samsung Galaxy S26',
-      sku: 'CTT-SGS-26',
-      category: 'Smartphone',
-      price: 20500000,
-      stock: 8,
-      status: 'Published',
-      img: 'https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-1.jpg'
-    },
-    {
-      name: 'Xiaomi 17 Ultra',
-      sku: 'CTT-XM17-U',
-      category: 'Smartphone',
-      price: 29890000,
-      stock: 10,
-      status: 'Published',
-      img: 'https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-17-ultra-den.jpg'
-    },
-    {
-      name: 'MacBook Pro 16"',
-      sku: 'CTT-MBP-16',
-      category: 'Laptop',
-      price: 74990000,
-      stock: 15,
-      status: 'Draft',
-      img: 'https://ttcenter.com.vn/uploads/product/16lhm5au-505-macbook-pro-16inch-m2-pro-16gb-512gb.jpg'
-    }
-  ];
-
+  let PRODUCTS = [];
   let activeTab = 'all';
   let searchQuery = '';
   let categoryFilter = 'All';
   let statusFilter = 'All';
   let currentPage = 1;
+
+  function checkAdminAccess() {
+    const token = getToken();
+    const user = getStoredUser();
+    if (!token || !user || user.role !== 'admin') {
+      window.location.href = `/Frontend/Pages/Login.html?redirect=${encodeURIComponent(window.location.pathname)}`;
+      return false;
+    }
+    const nameEl = document.querySelector('.admin-user-name');
+    if (nameEl) nameEl.textContent = user.fullName || 'Quản trị viên';
+    return true;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
 
   function normalizeText(value) {
     return String(value || '')
@@ -138,7 +72,7 @@
   }
 
   function formatPrice(amount) {
-    return Number(amount).toLocaleString('vi-VN') + '₫';
+    return `${(Number(amount) || 0).toLocaleString('vi-VN')}₫`;
   }
 
   function getCategoryLabel(category) {
@@ -150,7 +84,29 @@
   }
 
   function isLowStock(product) {
-    return product.stock <= 12;
+    return Number(product.stock) <= 12;
+  }
+
+  function updateMetricsAndTabs() {
+    const total = PRODUCTS.length;
+    const published = PRODUCTS.filter((p) => p.status === 'Published').length;
+    const draft = PRODUCTS.filter((p) => p.status === 'Draft').length;
+    const lowStock = PRODUCTS.filter(isLowStock).length;
+
+    if (document.getElementById('metricTotal')) document.getElementById('metricTotal').textContent = String(total);
+    if (document.getElementById('metricPublished')) document.getElementById('metricPublished').textContent = String(published);
+    if (document.getElementById('metricLowStock')) document.getElementById('metricLowStock').textContent = String(lowStock);
+
+    const tabs = document.querySelectorAll('#productTabs .tab-btn');
+    const labels = {
+      all: `Tất cả sản phẩm (${total})`,
+      published: `Đang hiển thị (${published})`,
+      draft: `Bản nháp (${draft})`,
+      low_stock: `Sắp hết hàng (${lowStock})`
+    };
+    tabs.forEach((t) => {
+      if (labels[t.dataset.tab]) t.textContent = labels[t.dataset.tab];
+    });
   }
 
   function getFilteredProducts() {
@@ -159,12 +115,12 @@
       if (activeTab === 'draft' && p.status !== 'Draft') return false;
       if (activeTab === 'low_stock' && !isLowStock(p)) return false;
 
-      if (categoryFilter !== 'All' && p.category !== categoryFilter) return false;
+      if (categoryFilter !== 'All' && p.adminCategory !== categoryFilter) return false;
       if (statusFilter !== 'All' && p.status !== statusFilter) return false;
 
       if (searchQuery) {
         const q = normalizeText(searchQuery);
-        const hay = normalizeText(`${p.name} ${p.sku} ${p.category} ${getCategoryLabel(p.category)}`);
+        const hay = normalizeText(`${p.name} ${p.brand} ${p.sku} ${p.adminCategory} ${getCategoryLabel(p.adminCategory)}`);
         if (!hay.includes(q)) return false;
       }
 
@@ -176,6 +132,8 @@
     const tbody = document.getElementById('productsTableBody');
     const summaryEl = document.getElementById('paginationSummary');
     if (!tbody) return;
+
+    updateMetricsAndTabs();
 
     const filtered = getFilteredProducts();
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -190,57 +148,59 @@
           <td colspan="7" style="text-align:center; padding: 36px 20px; color: var(--text-muted);">
             Không có sản phẩm nào phù hợp với bộ lọc hiện tại.
           </td>
-        </tr>
-      `;
+        </tr>`;
     } else {
       tbody.innerHTML = pageItems
         .map((product) => {
-          const globalIndex = PRODUCTS.indexOf(product);
           const lowStockBadge = isLowStock(product)
-            ? `<span class="status-badge warning">Sắp hết hàng</span>`
+            ? '<span class="status-badge warning">Sắp hết hàng</span>'
             : '';
           const statusClass = product.status === 'Published' ? 'success' : 'neutral';
+          const priceDisplay =
+            product.minPrice && product.maxPrice && product.minPrice !== product.maxPrice
+              ? `${formatPrice(product.minPrice)} – ${formatPrice(product.maxPrice)}`
+              : formatPrice(product.price);
+          const variantCount = (product.variants || []).length;
 
           return `
             <tr>
               <td>
-                <input type="checkbox" class="checkbox-input row-checkbox" aria-label="Chọn ${product.name}" />
+                <input type="checkbox" class="checkbox-input row-checkbox" aria-label="Chọn ${esc(product.name)}" />
               </td>
               <td>
                 <div class="product-identity">
                   <img
                     class="product-thumb"
-                    src="${product.img}"
-                    alt="${product.name}"
+                    src="${esc(product.img || FALLBACK_SVG)}"
+                    alt="${esc(product.name)}"
                     onerror="this.onerror=null;this.src='${FALLBACK_SVG}'"
                   />
                   <div>
-                    <div class="product-name">${product.name}</div>
-                    <div class="product-sku">${product.sku}</div>
+                    <div class="product-name">${esc(product.name)}</div>
+                    <div class="product-sku">${esc(product.sku)} · ${esc(product.brand)} · ${variantCount} phiên bản</div>
                   </div>
                 </div>
               </td>
-              <td class="category-cell">${getCategoryLabel(product.category)}</td>
-              <td class="price-cell">${formatPrice(product.price)}</td>
+              <td class="category-cell">${esc(getCategoryLabel(product.adminCategory))}</td>
+              <td class="price-cell">${priceDisplay}</td>
               <td>
                 <div class="stock-stack">
                   <span class="stock-count">${product.stock} trong kho</span>
                   ${lowStockBadge}
                 </div>
               </td>
-              <td><span class="status-badge ${statusClass}">${getStatusLabel(product.status)}</span></td>
+              <td><span class="status-badge ${statusClass}">${esc(getStatusLabel(product.status))}</span></td>
               <td>
                 <div class="row-actions">
-                  <button class="icon-btn" type="button" title="Chỉnh sửa" data-edit-index="${globalIndex}">
+                  <button class="icon-btn" type="button" title="Chỉnh sửa &amp; quản lý giá phiên bản" data-edit-id="${product.id}">
                     <i data-lucide="pencil"></i>
                   </button>
-                  <button class="icon-btn" type="button" title="Thao tác khác" data-more-index="${globalIndex}">
-                    <i data-lucide="ellipsis"></i>
+                  <button class="icon-btn" type="button" title="Xóa sản phẩm" data-delete-id="${product.id}">
+                    <i data-lucide="trash-2"></i>
                   </button>
                 </div>
               </td>
-            </tr>
-          `;
+            </tr>`;
         })
         .join('');
     }
@@ -253,20 +213,26 @@
 
     renderPagination(totalPages);
 
-    tbody.querySelectorAll('[data-edit-index]').forEach((btn) => {
-      btn.addEventListener('click', () => openModal(Number(btn.dataset.editIndex)));
+    tbody.querySelectorAll('[data-edit-id]').forEach((btn) => {
+      btn.addEventListener('click', () => openModal(Number(btn.dataset.editId)));
     });
 
-    tbody.querySelectorAll('[data-more-index]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const prod = PRODUCTS[Number(btn.dataset.moreIndex)];
-        if (prod) showToast(`Đã chọn ${prod.name} (${prod.sku})`);
+    tbody.querySelectorAll('[data-delete-id]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = Number(btn.dataset.deleteId);
+        const prod = PRODUCTS.find((p) => p.id === id);
+        if (!prod || !confirm(`Xóa sản phẩm "${prod.name}" khỏi PostgreSQL?`)) return;
+        try {
+          await deleteProduct(id);
+          showToast(`Đã xóa ${prod.name}`);
+          await loadProducts();
+        } catch (err) {
+          showToast(err.message);
+        }
       });
     });
 
-    if (window.lucide) {
-      window.lucide.createIcons();
-    }
+    if (window.lucide) window.lucide.createIcons();
   }
 
   function renderPagination(totalPages) {
@@ -277,19 +243,16 @@
     buttons.push(
       `<button class="page-btn" type="button" aria-label="Trang trước" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`
     );
-
     for (let i = 1; i <= totalPages; i++) {
       buttons.push(
         `<button class="page-btn ${i === currentPage ? 'is-active' : ''}" type="button" data-page="${i}">${i}</button>`
       );
     }
-
     buttons.push(
       `<button class="page-btn" type="button" aria-label="Trang sau" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>›</button>`
     );
 
     controlsEl.innerHTML = buttons.join('');
-
     controlsEl.querySelectorAll('[data-page]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const next = Number(btn.dataset.page);
@@ -301,49 +264,108 @@
     });
   }
 
-  function openModal(editIndex = -1) {
+  // ---------- Variant rows inside Modal ----------
+  function appendVariantRow(v = {}) {
+    const container = document.getElementById('variantsContainer');
+    if (!container) return;
+
+    const row = document.createElement('div');
+    row.className = 'variant-row';
+    row.dataset.variantId = v.id || '';
+    row.style.cssText = 'display:grid;grid-template-columns:1.1fr 0.45fr 1.2fr 0.7fr 1fr 0.6fr auto;gap:6px;align-items:center;';
+    row.innerHTML = `
+      <input type="text" class="v-color" placeholder="Màu sắc" value="${esc(v.colorName || 'Đen')}" required />
+      <input type="color" class="v-hex" value="${esc(v.colorHex || '#1f1f22')}" style="height:34px;padding:2px;" />
+      <input type="text" class="v-label" placeholder="256GB / 16GB·512GB" value="${esc(v.variantLabel || '256GB')}" required />
+      <input type="text" class="v-storage" placeholder="SSD/ROM" value="${esc(v.storage || '256GB')}" />
+      <input type="number" class="v-price" placeholder="Giá bán" min="0" step="1000" value="${v.price ?? v.listPrice ?? 20000000}" required />
+      <input type="number" class="v-stock" placeholder="Kho" min="0" value="${v.stock ?? 5}" required />
+      <button type="button" class="icon-btn v-remove" title="Xóa phiên bản" style="padding:4px 8px;">&times;</button>
+    `;
+
+    row.querySelector('.v-remove').addEventListener('click', () => {
+      if (container.children.length > 1) row.remove();
+      else showToast('Sản phẩm cần ít nhất 1 phiên bản.');
+    });
+
+    container.appendChild(row);
+  }
+
+  function collectVariantsFromModal() {
+    const rows = document.querySelectorAll('#variantsContainer .variant-row');
+    return [...rows].map((row, idx) => {
+      const price = Number(row.querySelector('.v-price').value) || 0;
+      const variantLabel = row.querySelector('.v-label').value.trim() || 'Tiêu chuẩn';
+      const storage = row.querySelector('.v-storage').value.trim() || variantLabel;
+      return {
+        id: row.dataset.variantId ? Number(row.dataset.variantId) : undefined,
+        colorName: row.querySelector('.v-color').value.trim() || 'Đen',
+        colorHex: row.querySelector('.v-hex').value || '#1f1f22',
+        variantLabel,
+        storage,
+        listPrice: price,
+        salePrice: null,
+        stock: Number(row.querySelector('.v-stock').value) || 0,
+        isDefault: idx === 0
+      };
+    });
+  }
+
+  function openModal(productId = -1) {
     const backdrop = document.getElementById('productModalBackdrop');
     const titleEl = document.getElementById('modalTitle');
     const idxInput = document.getElementById('productEditIndex');
-    const nameInput = document.getElementById('fieldName');
-    const skuInput = document.getElementById('fieldSku');
-    const catInput = document.getElementById('fieldCategory');
-    const priceInput = document.getElementById('fieldPrice');
-    const stockInput = document.getElementById('fieldStock');
-    const statusInput = document.getElementById('fieldStatus');
-
+    const container = document.getElementById('variantsContainer');
     if (!backdrop) return;
 
-    idxInput.value = String(editIndex);
+    idxInput.value = String(productId);
+    if (container) container.innerHTML = '';
 
-    if (editIndex >= 0 && PRODUCTS[editIndex]) {
-      const p = PRODUCTS[editIndex];
-      titleEl.textContent = 'Chỉnh sửa sản phẩm';
-      nameInput.value = p.name;
-      skuInput.value = p.sku;
-      catInput.value = p.category;
-      priceInput.value = p.price;
-      stockInput.value = p.stock;
-      statusInput.value = p.status;
+    const product = productId > 0 ? PRODUCTS.find((p) => p.id === productId) : null;
+    if (product) {
+      titleEl.textContent = 'Chỉnh sửa sản phẩm & giá phiên bản';
+      document.getElementById('fieldName').value = product.name;
+      document.getElementById('fieldBrand').value = product.brand || '';
+      document.getElementById('fieldSku').value = product.sku;
+      document.getElementById('fieldCategory').value = product.adminCategory;
+      document.getElementById('fieldPrice').value = product.price;
+      document.getElementById('fieldStock').value = product.stock;
+      document.getElementById('fieldStatus').value = product.status;
+      document.getElementById('fieldImage').value = product.img || '';
+
+      (product.variants && product.variants.length ? product.variants : [{ price: product.price, stock: product.stock }]).forEach(
+        (v) => appendVariantRow(v)
+      );
     } else {
-      titleEl.textContent = 'Thêm sản phẩm';
+      titleEl.textContent = 'Thêm sản phẩm mới';
       document.getElementById('productForm').reset();
+      appendVariantRow({ colorName: 'Đen', colorHex: '#1f1f22', variantLabel: '256GB', storage: '256GB', price: 25990000, stock: 10 });
     }
 
     backdrop.classList.add('is-open');
   }
 
   function closeModal() {
-    const backdrop = document.getElementById('productModalBackdrop');
-    if (backdrop) backdrop.classList.remove('is-open');
+    document.getElementById('productModalBackdrop')?.classList.remove('is-open');
+  }
+
+  async function loadProducts() {
+    const tbody = document.getElementById('productsTableBody');
+    if (tbody) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">Đang tải sản phẩm từ PostgreSQL...</td></tr>';
+    }
+    try {
+      const res = await getAllProducts({ includeDraft: 'true', status: 'All' });
+      PRODUCTS = res.items || [];
+      renderTable();
+    } catch (err) {
+      showToast(err.message || 'Không thể tải danh sách sản phẩm.');
+    }
   }
 
   function initEvents() {
     const sidebar = document.getElementById('adminSidebar');
-    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-    if (mobileMenuBtn && sidebar) {
-      mobileMenuBtn.addEventListener('click', () => sidebar.classList.toggle('is-open'));
-    }
+    document.getElementById('mobileMenuBtn')?.addEventListener('click', () => sidebar?.classList.toggle('is-open'));
 
     document.querySelectorAll('#productTabs .tab-btn').forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -355,99 +377,93 @@
       });
     });
 
-    const searchInput = document.getElementById('productSearchInput');
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value.trim();
-        currentPage = 1;
-        renderTable();
+    document.getElementById('productSearchInput')?.addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      currentPage = 1;
+      renderTable();
+    });
+
+    document.getElementById('categoryFilter')?.addEventListener('change', (e) => {
+      categoryFilter = e.target.value;
+      currentPage = 1;
+      renderTable();
+    });
+
+    document.getElementById('statusFilter')?.addEventListener('change', (e) => {
+      statusFilter = e.target.value;
+      currentPage = 1;
+      renderTable();
+    });
+
+    document.getElementById('selectAllCheckbox')?.addEventListener('change', (e) => {
+      document.querySelectorAll('.row-checkbox').forEach((cb) => {
+        cb.checked = e.target.checked;
       });
-    }
+    });
 
-    const catSelect = document.getElementById('categoryFilter');
-    if (catSelect) {
-      catSelect.addEventListener('change', (e) => {
-        categoryFilter = e.target.value;
-        currentPage = 1;
-        renderTable();
+    document.getElementById('addProductBtn')?.addEventListener('click', () => openModal(-1));
+    document.getElementById('addVariantRowBtn')?.addEventListener('click', () => {
+      appendVariantRow({
+        colorName: 'Bạc',
+        colorHex: '#e3e4e6',
+        variantLabel: '512GB',
+        storage: '512GB',
+        price: Number(document.getElementById('fieldPrice').value) || 29990000,
+        stock: 5
       });
-    }
+    });
 
-    const statusSelect = document.getElementById('statusFilter');
-    if (statusSelect) {
-      statusSelect.addEventListener('change', (e) => {
-        statusFilter = e.target.value;
-        currentPage = 1;
-        renderTable();
-      });
-    }
+    document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn')?.addEventListener('click', closeModal);
+    document.getElementById('productModalBackdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'productModalBackdrop') closeModal();
+    });
 
-    const selectAll = document.getElementById('selectAllCheckbox');
-    if (selectAll) {
-      selectAll.addEventListener('change', (e) => {
-        document.querySelectorAll('.row-checkbox').forEach((cb) => {
-          cb.checked = e.target.checked;
-        });
-      });
-    }
+    document.getElementById('productForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = Number(document.getElementById('productEditIndex').value);
+      const variants = collectVariantsFromModal();
+      const imageUrl = document.getElementById('fieldImage').value.trim();
 
-    const addBtn = document.getElementById('addProductBtn');
-    if (addBtn) addBtn.addEventListener('click', () => openModal(-1));
+      const payload = {
+        name: document.getElementById('fieldName').value.trim(),
+        brand: document.getElementById('fieldBrand').value.trim(),
+        sku: document.getElementById('fieldSku').value.trim(),
+        category: document.getElementById('fieldCategory').value,
+        price: Number(document.getElementById('fieldPrice').value),
+        stock: Number(document.getElementById('fieldStock').value),
+        status: document.getElementById('fieldStatus').value,
+        images: imageUrl ? [imageUrl] : undefined,
+        variants
+      };
 
-    const closeBtn = document.getElementById('closeModalBtn');
-    const cancelBtn = document.getElementById('cancelModalBtn');
-    const backdrop = document.getElementById('productModalBackdrop');
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-    if (backdrop) {
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) closeModal();
-      });
-    }
-
-    const form = document.getElementById('productForm');
-    if (form) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const editIdx = Number(document.getElementById('productEditIndex').value);
-        const item = {
-          name: document.getElementById('fieldName').value.trim(),
-          sku: document.getElementById('fieldSku').value.trim(),
-          category: document.getElementById('fieldCategory').value,
-          price: Number(document.getElementById('fieldPrice').value),
-          stock: Number(document.getElementById('fieldStock').value),
-          status: document.getElementById('fieldStatus').value,
-          img: editIdx >= 0 ? PRODUCTS[editIdx].img : FALLBACK_SVG
-        };
-
-        if (editIdx >= 0) {
-          PRODUCTS[editIdx] = item;
-          showToast(`Đã cập nhật ${item.name}`);
+      try {
+        if (editId > 0) {
+          await updateProduct(editId, payload);
+          showToast(`Đã cập nhật "${payload.name}" và ${variants.length} phiên bản vào PostgreSQL`);
         } else {
-          PRODUCTS.unshift(item);
-          showToast(`Đã thêm ${item.name}`);
+          await createProduct(payload);
+          showToast(`Đã thêm mới "${payload.name}" vào PostgreSQL`);
         }
-
         closeModal();
-        renderTable();
-      });
-    }
+        await loadProducts();
+      } catch (err) {
+        showToast(err.message || 'Không thể lưu sản phẩm.');
+      }
+    });
 
-    const csvInput = document.getElementById('csvImportInput');
-    if (csvInput) {
-      csvInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (file) {
-          showToast(`Đã nhập tệp ${file.name}`);
-          e.target.value = '';
-        }
-      });
-    }
+    document.getElementById('csvImportInput')?.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        showToast(`Đã chọn tệp ${file.name}`);
+        e.target.value = '';
+      }
+    });
 
-    const notifBtn = document.getElementById('notificationBtn');
-    if (notifBtn) {
-      notifBtn.addEventListener('click', () => showToast('Có 3 sản phẩm đang sắp hết hàng'));
-    }
+    document.getElementById('notificationBtn')?.addEventListener('click', () => {
+      const low = PRODUCTS.filter(isLowStock).length;
+      showToast(`Hiện có ${low} sản phẩm đang sắp hết hàng`);
+    });
 
     document.querySelectorAll('[data-placeholder-nav]').forEach((el) => {
       el.addEventListener('click', (e) => {
@@ -457,11 +473,10 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (!checkAdminAccess()) return;
     initEvents();
-    renderTable();
-    if (window.lucide) {
-      window.lucide.createIcons();
-    }
+    await loadProducts();
+    if (window.lucide) window.lucide.createIcons();
   });
 })();
