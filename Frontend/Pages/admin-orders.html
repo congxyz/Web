@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý đơn hàng · CTTSHOP Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../Css/admin-common.css" />
+  <link rel="stylesheet" href="../Css/admin-orders.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="admin-overview.html" class="brand">
+        <span class="brand-mark"><i data-lucide="zap"></i></span>
+        <span class="brand-name">CTTSHOP</span>
+      </a>
+
+      <nav class="workspace-nav" aria-label="Điều hướng quản trị">
+        <span class="sidebar-section-label">Không gian làm việc</span>
+        <a href="admin-overview.html" class="nav-item">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Tổng quan</span>
+        </a>
+        <a href="admin-products.html" class="nav-item">
+          <i data-lucide="package"></i>
+          <span>Sản phẩm</span>
+        </a>
+        <a href="admin-orders.html" class="nav-item is-active">
+          <i data-lucide="shopping-bag"></i>
+          <span>Đơn hàng</span>
+        </a>
+        <a href="#customers" class="nav-item" data-placeholder-nav="Khách hàng">
+          <i data-lucide="users"></i>
+          <span>Khách hàng</span>
+        </a>
+      </nav>
+
+      <div class="store-links">
+        <span class="sidebar-section-label">Cửa hàng</span>
+        <a href="../index.html" class="store-link-item">
+          <i data-lucide="arrow-up-right"></i>
+          <span>Xem trang cửa hàng</span>
+        </a>
+        <a href="#settings" class="store-link-item" data-placeholder-nav="Cài đặt">
+          <i data-lucide="settings"></i>
+          <span>Cài đặt</span>
+        </a>
+      </div>
+
+      <div class="store-status-card">
+        <span class="status-badge success">Cửa hàng đang mở</span>
+        <p class="store-status-sub">Hệ thống hoạt động ổn định</p>
+      </div>
+    </aside>
+
+    <!-- Admin Workspace -->
+    <div class="admin-workspace">
+      <header class="admin-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Mở menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="breadcrumb">Không gian làm việc / <strong>Đơn hàng</strong></div>
+        </div>
+        <div class="header-right">
+          <button class="icon-btn" id="notificationBtn" type="button" aria-label="Thông báo">
+            <i data-lucide="bell"></i>
+          </button>
+          <div class="admin-profile">
+            <span class="admin-avatar">AD</span>
+            <span class="admin-user-name">Quản trị viên</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="management-content">
+        <!-- Management Introduction -->
+        <section class="management-intro">
+          <div class="intro-text">
+            <h1 class="page-title">Đơn hàng</h1>
+            <p class="page-subtitle">Từ lúc đặt mua đến khi giao tận tay. Theo dõi và xử lý mọi đơn hàng một cách mạch lạc.</p>
+          </div>
+          <button class="btn btn-outline" id="exportOrdersBtn" type="button">
+            <i data-lucide="download"></i>
+            <span>Xuất đơn hàng</span>
+          </button>
+        </section>
+
+        <!-- 4 Thẻ thống kê: Tổng đơn hàng + 3 nhánh (Chờ duyệt, Đang trung chuyển, Đã giao) -->
+        <section class="metrics-grid cols-4" aria-label="Tổng quan đơn hàng">
+          <article class="metric-card is-clickable" data-metric-tab="all" tabindex="0">
+            <div class="metric-label-row">
+              <span class="metric-label">Tổng đơn hàng</span>
+              <i data-lucide="shopping-bag"></i>
+            </div>
+            <div class="metric-value" id="metricTotal">0</div>
+            <div class="metric-delta" id="metricTotalSub">↗ 8,2% trong tháng này</div>
+          </article>
+
+          <article class="metric-card is-clickable" data-metric-tab="pending" tabindex="0">
+            <div class="metric-label-row">
+              <span class="metric-label">Chờ duyệt</span>
+              <i data-lucide="package"></i>
+            </div>
+            <div class="metric-value" id="metricPending">0</div>
+            <div class="metric-delta" id="metricPendingSub">Sẵn sàng xác nhận &amp; đóng gói</div>
+          </article>
+
+          <article class="metric-card is-clickable" data-metric-tab="in_transit" tabindex="0">
+            <div class="metric-label-row">
+              <span class="metric-label">Đang trung chuyển</span>
+              <i data-lucide="truck"></i>
+            </div>
+            <div class="metric-value" id="metricTransit">0</div>
+            <div class="metric-delta" id="metricTransitSub">Đang trên đường giao</div>
+          </article>
+
+          <article class="metric-card is-clickable" data-metric-tab="delivered" tabindex="0">
+            <div class="metric-label-row">
+              <span class="metric-label">Đã giao</span>
+              <i data-lucide="circle-check"></i>
+            </div>
+            <div class="metric-value" id="metricDelivered">0</div>
+            <div class="metric-delta" id="metricDeliveredSub">Giao thành công tới khách</div>
+          </article>
+        </section>
+
+        <!-- Bảng chi tiết các mục đơn hàng (có thêm tab Đơn đã hủy) -->
+        <section class="surface-card">
+          <div class="order-tabs" id="orderTabs" role="tablist">
+            <button class="tab-btn is-active" data-tab="all" type="button" role="tab" aria-selected="true">
+              Tất cả đơn hàng (<span id="tabCountAll">0</span>)
+            </button>
+            <button class="tab-btn" data-tab="pending" type="button" role="tab" aria-selected="false">
+              Chờ duyệt (<span id="tabCountPending">0</span>)
+            </button>
+            <button class="tab-btn" data-tab="in_transit" type="button" role="tab" aria-selected="false">
+              Đang trung chuyển (<span id="tabCountTransit">0</span>)
+            </button>
+            <button class="tab-btn" data-tab="delivered" type="button" role="tab" aria-selected="false">
+              Đã giao (<span id="tabCountDelivered">0</span>)
+            </button>
+            <button class="tab-btn" data-tab="cancelled" type="button" role="tab" aria-selected="false">
+              Đơn đã hủy (<span id="tabCountCancelled">0</span>)
+            </button>
+          </div>
+
+          <!-- Thanh tìm kiếm, lọc ngày tháng năm giao dịch, lọc hình thức thanh toán -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input
+                type="text"
+                id="orderSearchInput"
+                placeholder="Tìm mã đơn hàng, tên sản phẩm, tên người mua hoặc email..."
+                aria-label="Tìm kiếm đơn hàng"
+              />
+            </div>
+
+            <div class="toolbar-filters">
+              <label class="date-pill" title="Lọc theo ngày tháng năm giao dịch">
+                <i data-lucide="calendar-days"></i>
+                <select id="dateMonthFilter" aria-label="Lọc theo tháng/năm">
+                  <option value="all">Ngày GD: Tất cả</option>
+                  <option value="2026-12">Tháng 12/2026</option>
+                  <option value="2026-11">Tháng 11/2026</option>
+                  <option value="2026-10">Tháng 10/2026</option>
+                </select>
+              </label>
+
+              <label class="date-input-pill" title="Chọn ngày cụ thể">
+                <input type="date" id="exactDateFilter" aria-label="Chọn ngày giao dịch cụ thể" />
+              </label>
+
+              <select class="control-pill" id="paymentMethodFilter" aria-label="Lọc theo hình thức thanh toán">
+                <option value="all">Thanh toán: Tất cả</option>
+                <option value="Thẻ Visa / Mastercard">Thẻ Visa / Mastercard</option>
+                <option value="Ví PayPal">Ví PayPal</option>
+                <option value="Tài khoản ngân hàng">Tài khoản ngân hàng</option>
+                <option value="Thanh toán khi nhận hàng (COD)">Thanh toán khi nhận hàng (COD)</option>
+              </select>
+
+              <button class="btn-reset-filter" id="resetFiltersBtn" type="button" title="Xóa bộ lọc" hidden>
+                <i data-lucide="rotate-ccw"></i>
+                <span>Đặt lại</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width: 42px;">
+                    <input type="checkbox" class="checkbox-input" id="selectAllCheckbox" aria-label="Chọn tất cả đơn hàng trên trang" />
+                  </th>
+                  <th>Mã đơn hàng</th>
+                  <th>Sản phẩm</th>
+                  <th>Người mua</th>
+                  <th>Ngày mua</th>
+                  <th>Giá tiền</th>
+                  <th>Thanh toán</th>
+                  <th>Trạng thái vận chuyển</th>
+                  <th style="width: 86px;"></th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination">
+            <span class="pagination-summary" id="paginationSummary">Hiển thị 0–0 trong 0 đơn hàng</span>
+            <div class="page-controls" id="pageControls"></div>
+          </div>
+        </section>
+
+        <!-- Thanh thao tác của Admin cho đơn hàng đã chọn (In hóa đơn / Xác nhận đã giao) -->
+        <section class="guidance-banner order-action-bar" id="selectedOrderBar" aria-label="Thao tác với đơn hàng đã chọn">
+          <div class="guidance-left">
+            <span class="guidance-icon"><i data-lucide="package-check"></i></span>
+            <div class="action-bar-info">
+              <div class="guidance-title" id="selectedBarTitle">Chưa chọn đơn hàng nào</div>
+              <div class="guidance-desc" id="selectedBarMeta">Nhấn vào một dòng đơn hàng hoặc đánh dấu checkbox để thao tác nhanh.</div>
+              <div class="action-bar-products" id="selectedBarProducts"></div>
+            </div>
+          </div>
+          <div class="action-bar-buttons">
+            <button class="btn btn-danger-outline" id="deleteOrdersBtn" type="button">
+              <i data-lucide="trash-2"></i>
+              <span>Xóa đơn hàng</span>
+            </button>
+            <button class="btn btn-outline" id="printInvoiceBtn" type="button">
+              <i data-lucide="printer"></i>
+              <span>In hóa đơn</span>
+            </button>
+            <button class="btn btn-outline" id="moveTransitBtn" type="button" hidden>
+              <i data-lucide="truck"></i>
+              <span>Chuyển trung chuyển</span>
+            </button>
+            <button class="btn btn-primary" id="markDeliveredBtn" type="button">
+              <i data-lucide="circle-check"></i>
+              <span>Xác nhận đã giao</span>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="admin-footer">
+        <span>CTTSHOP Admin · Hệ thống quản lý đơn hàng · VNĐ</span>
+        <a href="#help" data-placeholder-nav="Trung tâm trợ giúp">Trung tâm trợ giúp ↗</a>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal Xem Chi Tiết & Cập Nhật Đơn Hàng -->
+  <div class="modal-backdrop" id="orderDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="detailModalTitle">Chi tiết đơn hàng</h2>
+          <p class="modal-subtitle" id="detailModalSubtitle"></p>
+        </div>
+        <button class="icon-btn" id="closeDetailModalBtn" type="button" aria-label="Đóng">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="detail-body" id="detailModalBody"></div>
+      <div class="modal-actions">
+        <div class="modal-actions-left">
+          <button type="button" class="btn btn-danger-outline" id="modalCancelOrderBtn">
+            <i data-lucide="x-circle"></i>
+            <span>Hủy đơn hàng</span>
+          </button>
+          <button type="button" class="btn btn-danger-outline" id="modalDeleteOrderBtn">
+            <i data-lucide="trash-2"></i>
+            <span>Xóa dữ liệu</span>
+          </button>
+        </div>
+        <div class="modal-actions-right">
+          <button type="button" class="btn btn-outline" id="modalPrintBtn">
+            <i data-lucide="printer"></i>
+            <span>In hóa đơn</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="modalAdvanceStatusBtn">
+            <i data-lucide="check"></i>
+            <span id="modalAdvanceLabel">Xác nhận đã giao</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Xác Nhận Xóa Đơn Hàng (1 hoặc nhiều đơn) -->
+  <div class="modal-backdrop" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card modal-card--compact">
+      <div class="modal-header">
+        <div class="delete-modal-heading">
+          <span class="delete-modal-icon"><i data-lucide="trash-2"></i></span>
+          <div>
+            <h2 class="modal-title" id="deleteModalTitle">Xóa dữ liệu đơn hàng?</h2>
+            <p class="modal-subtitle" id="deleteModalDesc">Hành động này không thể hoàn tác.</p>
+          </div>
+        </div>
+        <button class="icon-btn" id="closeDeleteModalBtn" type="button" aria-label="Đóng">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="delete-modal-list" id="deleteModalList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="cancelDeleteBtn">Giữ lại</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+          <i data-lucide="trash-2"></i>
+          <span>Xóa vĩnh viễn</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Xem Trước & In Hóa Đơn -->
+  <div class="modal-backdrop" id="invoiceModal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
+    <div class="modal-card modal-card--invoice">
+      <div class="modal-header no-print">
+        <h2 class="modal-title" id="invoiceModalTitle">Hóa đơn bán hàng</h2>
+        <button class="icon-btn" id="closeInvoiceModalBtn" type="button" aria-label="Đóng hóa đơn">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="invoice-sheet" id="invoiceSheet"></div>
+      <div class="modal-actions no-print">
+        <button type="button" class="btn btn-outline" id="cancelInvoiceBtn">Đóng</button>
+        <button type="button" class="btn btn-primary" id="confirmPrintBtn">
+          <i data-lucide="printer"></i>
+          <span>In hóa đơn ngay</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="../Js/Pages/admin-orders.js" defer></script>
+</body>
+</html>
