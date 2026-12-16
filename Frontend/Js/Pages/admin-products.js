@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-/* CTT Admin - Trang Quản lý Sản phẩm */
-=======
 /* CTTSHOP Quản trị - Logic trang Quản lý sản phẩm */
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
 (function () {
   'use strict';
 
@@ -27,15 +23,11 @@
   const PRODUCTS = [
     {
       name: 'MacBook Air 13"',
-<<<<<<< HEAD
-      sku: 'CTT-MBA-M4',
-=======
       sku: 'CTT-MBA-13',
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
       category: 'Laptop',
       price: 27990000,
       stock: 48,
-      status: 'Đang bán',
+      status: 'Published',
       img: 'https://ttcenter.com.vn/uploads/product/qpyjh8ry-2549-macbook-air-m5-13-inch-2026-10cpu-8gpu-16gb-512gb-new.jpg'
     },
     {
@@ -44,7 +36,7 @@
       category: 'Laptop',
       price: 32990000,
       stock: 26,
-      status: 'Đang bán',
+      status: 'Published',
       img: 'https://ttcenter.com.vn/uploads/product/g6fcd9op-3421-dell-xps-13-dx13260-2026-core-5-320-8gb-512gb-13-4-2-5k-touch-new.jpg'
     },
     {
@@ -53,13 +45,8 @@
       category: 'Laptop',
       price: 22990000,
       stock: 34,
-<<<<<<< HEAD
-      status: 'Đang bán',
-      img: FALLBACK_SVG
-=======
       status: 'Published',
       img: 'https://ttcenter.com.vn/uploads/product/iixmc2wj-1909-asus-zenbook-14-oled-ux3405-2025-ultra-9-285h-ram-32gb-ssd-1tb-14-3k-oled-120hz-new.jpg'
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
     },
     {
       name: 'Lenovo Yoga 7 14"',
@@ -67,13 +54,8 @@
       category: 'Laptop',
       price: 21990000,
       stock: 19,
-<<<<<<< HEAD
-      status: 'Đang bán',
-      img: FALLBACK_SVG
-=======
       status: 'Published',
       img: 'https://ttcenter.com.vn/uploads/product/7ze5katp-2442-lenovo-yoga-7-2-in-1-14iml9-core-ultra-7-155h-32gb-1tb-intel-arc-14-inch-2-8k-wqxga-120hz-new.jpg'
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
     },
     {
       name: 'HP Spectre x360 14"',
@@ -85,50 +67,11 @@
       img: FALLBACK_SVG
     },
     {
-<<<<<<< HEAD
-      name: 'Samsung Galaxy Book4',
-      sku: 'CTT-BOOK-4',
-=======
       name: 'MacBook Pro 14"',
       sku: 'CTT-MBP-14',
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
       category: 'Laptop',
       price: 45990000,
       stock: 31,
-<<<<<<< HEAD
-      status: 'Đang bán',
-      img: FALLBACK_SVG
-    },
-    {
-      name: 'iPhone 16 Pro',
-      sku: 'CTT-IP16-PRO',
-      category: 'Điện thoại',
-      price: 999,
-      stock: 64,
-      status: 'Đang bán',
-      img: FALLBACK_SVG
-    },
-    {
-      name: 'Samsung Galaxy S25',
-      sku: 'CTT-SGS-25',
-      category: 'Điện thoại',
-      price: 899,
-      stock: 8,
-      status: 'Đang bán',
-      img: FALLBACK_SVG
-    },
-    {
-      name: 'Google Pixel 9',
-      sku: 'CTT-PIX-9',
-      category: 'Điện thoại',
-      price: 799,
-      stock: 10,
-      status: 'Đang bán',
-      img: FALLBACK_SVG
-    },
-    {
-      name: 'MacBook Pro 16" M4 Max',
-=======
       status: 'Published',
       img: 'https://ttcenter.com.vn/uploads/product/5kqgin1j-1887-macbook-pro-14inch-m2-pro-16gb-1tb-like-new.jpg'
     },
@@ -161,18 +104,12 @@
     },
     {
       name: 'MacBook Pro 16"',
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
       sku: 'CTT-MBP-16',
       category: 'Laptop',
       price: 74990000,
       stock: 15,
-<<<<<<< HEAD
-      status: 'Bản nháp',
-      img: FALLBACK_SVG
-=======
       status: 'Draft',
       img: 'https://ttcenter.com.vn/uploads/product/16lhm5au-505-macbook-pro-16inch-m2-pro-16gb-512gb.jpg'
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
     }
   ];
 
@@ -218,8 +155,8 @@
 
   function getFilteredProducts() {
     return PRODUCTS.filter((p) => {
-      if (activeTab === 'published' && p.status !== 'Đang bán') return false;
-      if (activeTab === 'draft' && p.status !== 'Bản nháp') return false;
+      if (activeTab === 'published' && p.status !== 'Published') return false;
+      if (activeTab === 'draft' && p.status !== 'Draft') return false;
       if (activeTab === 'low_stock' && !isLowStock(p)) return false;
 
       if (categoryFilter !== 'All' && p.category !== categoryFilter) return false;
@@ -251,11 +188,7 @@
       tbody.innerHTML = `
         <tr>
           <td colspan="7" style="text-align:center; padding: 36px 20px; color: var(--text-muted);">
-<<<<<<< HEAD
-            Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.
-=======
             Không có sản phẩm nào phù hợp với bộ lọc hiện tại.
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
           </td>
         </tr>
       `;
@@ -266,7 +199,7 @@
           const lowStockBadge = isLowStock(product)
             ? `<span class="status-badge warning">Sắp hết hàng</span>`
             : '';
-          const statusClass = product.status === 'Đang bán' ? 'success' : 'neutral';
+          const statusClass = product.status === 'Published' ? 'success' : 'neutral';
 
           return `
             <tr>
@@ -291,11 +224,7 @@
               <td class="price-cell">${formatPrice(product.price)}</td>
               <td>
                 <div class="stock-stack">
-<<<<<<< HEAD
-                  <span class="stock-count">${product.stock} còn hàng</span>
-=======
                   <span class="stock-count">${product.stock} trong kho</span>
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
                   ${lowStockBadge}
                 </div>
               </td>
@@ -305,11 +234,7 @@
                   <button class="icon-btn" type="button" title="Chỉnh sửa" data-edit-index="${globalIndex}">
                     <i data-lucide="pencil"></i>
                   </button>
-<<<<<<< HEAD
-                  <button class="icon-btn" type="button" title="Thêm thao tác" data-more-index="${globalIndex}">
-=======
                   <button class="icon-btn" type="button" title="Thao tác khác" data-more-index="${globalIndex}">
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
                     <i data-lucide="ellipsis"></i>
                   </button>
                 </div>
@@ -323,11 +248,7 @@
     if (summaryEl) {
       const from = filtered.length === 0 ? 0 : start + 1;
       const to = Math.min(start + PAGE_SIZE, filtered.length);
-<<<<<<< HEAD
-      summaryEl.textContent = `Hiển thị ${from}–${to} trên ${filtered.length} sản phẩm`;
-=======
       summaryEl.textContent = `Hiển thị ${from}–${to} trong tổng số ${filtered.length} sản phẩm`;
->>>>>>> 51846f38861574e8bdcf767b8645a67ba5ae0c2b
     }
 
     renderPagination(totalPages);
