@@ -1,0 +1,599 @@
+/* =========================================================
+   CTTSHOP Quản trị - Giao diện trang Khách hàng
+   ========================================================= */
+
+/* ---------- Chỉ số tổng quan ---------- */
+.metric-value {
+  font-size: clamp(24px, 2.2vw, 30px);
+  white-space: nowrap;
+}
+
+/* ---------- Tabs phân khúc khách hàng ---------- */
+.customer-segments {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 20px 20px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto;
+}
+
+.segment-tab {
+  background: transparent;
+  border: none;
+  padding: 0 0 14px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-muted);
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.segment-tab:hover {
+  color: var(--text-main);
+}
+
+.segment-tab.is-active {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.segment-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--primary);
+  border-radius: 2px 2px 0 0;
+}
+
+/* ---------- Thanh công cụ bảng ---------- */
+.table-toolbar {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 240px;
+  height: 40px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--bg-surface);
+  transition: border-color 0.15s ease;
+}
+
+.search-box:focus-within {
+  border-color: var(--primary);
+}
+
+.search-box svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-main);
+  background: transparent;
+}
+
+.search-box input::placeholder {
+  color: var(--text-muted);
+}
+
+.toolbar-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.select-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  transition: border-color 0.15s ease;
+}
+
+.select-pill:hover,
+.select-pill:focus-within {
+  border-color: var(--primary);
+}
+
+.select-pill svg {
+  position: absolute;
+  left: 12px;
+  width: 14px;
+  height: 14px;
+  color: var(--primary);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.select-pill select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  height: 100%;
+  padding: 0 12px 0 33px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* ---------- Bảng danh sách khách hàng ---------- */
+.customers-table thead th {
+  padding: 14px 20px;
+}
+
+.customers-table tbody tr {
+  height: 78px;
+}
+
+.customers-table tbody td {
+  padding: 16px 20px;
+}
+
+.customers-table .col-check {
+  width: 52px;
+}
+
+.customers-table .col-customer {
+  min-width: 240px;
+}
+
+.customers-table .col-location {
+  width: 155px;
+}
+
+.customers-table .col-orders {
+  width: 96px;
+}
+
+.customers-table .col-spent {
+  width: 142px;
+}
+
+.customers-table .col-segment {
+  width: 120px;
+}
+
+.customers-table .col-last-order {
+  width: 124px;
+}
+
+.customers-table .col-action {
+  width: 56px;
+  text-align: right;
+}
+
+.checkbox-input {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.customer-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.customer-initials {
+  width: 36px;
+  height: 36px;
+  border-radius: 100px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.customer-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.customer-name-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.customer-name-btn:hover {
+  color: var(--primary);
+}
+
+.customer-email {
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.location-cell {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.orders-cell {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
+.spent-cell {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.last-order-cell {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.status-badge.segment-returning {
+  background: #F8FAFC;
+  color: var(--text-muted);
+}
+
+.status-badge.segment-new {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.status-badge.segment-vip {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.action-cell {
+  text-align: right;
+}
+
+.row-ellipsis-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.empty-state-cell {
+  text-align: center;
+  padding: 40px 20px !important;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ---------- Phân trang bảng ---------- */
+.table-pagination {
+  padding: 20px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pagination-summary {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.page-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-btn {
+  min-width: 30px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.page-btn:hover:not(:disabled):not(.is-ellipsis) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.page-btn.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.page-btn.is-ellipsis {
+  cursor: default;
+  opacity: 0.85;
+}
+
+/* ---------- Banner phân tích khách hàng ---------- */
+.customer-insight-banner {
+  padding: 24px;
+  gap: 18px;
+  min-height: 95px;
+}
+
+.customer-insight-banner .guidance-left {
+  gap: 18px;
+}
+
+.customer-insight-banner .insight-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.customer-insight-banner .guidance-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.customer-insight-banner .guidance-desc {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* ---------- Modal chi tiết khách hàng ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 60;
+}
+
+.modal-backdrop.is-open {
+  display: flex;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-customer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.modal-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 12px;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.35;
+}
+
+.modal-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.customer-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.summary-stat {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summary-stat-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.summary-stat-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field.full {
+  grid-column: 1 / -1;
+}
+
+.form-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  padding: 0 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--text-main);
+  background: var(--bg-surface);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.form-field input,
+.form-field select {
+  height: 38px;
+}
+
+.form-field input[readonly] {
+  background: var(--bg-page);
+  color: var(--text-muted);
+}
+
+.form-field textarea {
+  padding: 10px 12px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: var(--primary);
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.modal-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .customer-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .modal-actions-right {
+    justify-content: flex-end;
+  }
+}

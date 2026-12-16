@@ -11,7 +11,17 @@
     profile: 'ctt_account_profile',
     addresses: 'ctt_account_addresses',
     wishlist: 'ctt_account_wishlist',
-    security: 'ctt_account_security'
+    security: 'ctt_account_security',
+    shipperComments: 'ctt_shipper_admin_comments',
+    shipperIdentity: 'ctt_last_shipper_identity'
+  };
+
+  var SHIPPER_CATEGORY_LABELS = {
+    update: 'Cập nhật giao hàng',
+    delay: 'Trễ hẹn / Đổi lịch',
+    unreachable: 'Không liên lạc được khách',
+    issue: 'Sự cố hàng hóa / Địa chỉ',
+    completed: 'Báo cáo hoàn tất'
   };
 
   var SECTION_LABELS = {
@@ -189,6 +199,40 @@
     promoEmails: false
   };
 
+  var DEFAULT_SHIPPER_COMMENTS = {
+    '#CTT-260418': [
+      {
+        id: 'sc-init-1',
+        orderCode: '#CTT-260418',
+        shipperName: 'Trần Quốc Huy',
+        shipperCode: 'SHP-042',
+        category: 'update',
+        priority: 'normal',
+        message: 'Đã nhận đủ 2 kiện hàng nguyên seal tại kho Thanh Xuân. Khách hẹn giao trong khung 14h–17h hôm nay, báo Admin nắm tiến độ.',
+        createdAt: '2026-12-13T08:45:00.000Z',
+        adminStatus: 'pending'
+      }
+    ],
+    '#CTT-260309': [
+      {
+        id: 'sc-init-2',
+        orderCode: '#CTT-260309',
+        shipperName: 'Lê Minh Quân',
+        shipperCode: 'SHP-019',
+        category: 'completed',
+        priority: 'normal',
+        message: 'Đã giao trực tiếp cho khách tại sảnh tòa nhà Keangnam, khách kiểm tra ngoại quan hộp và ký xác nhận đầy đủ.',
+        createdAt: '2026-11-28T15:20:00.000Z',
+        adminStatus: 'acknowledged'
+      }
+    ]
+  };
+
+  var DEFAULT_SHIPPER_IDENTITY = {
+    shipperName: 'Trần Quốc Huy',
+    shipperCode: 'SHP-042'
+  };
+
   var state = {
     activeSection: 'orders',
     statusFilter: 'all',
@@ -196,7 +240,9 @@
     profile: null,
     addresses: [],
     wishlist: [],
-    security: null
+    security: null,
+    shipperComments: {},
+    shipperIdentity: null
   };
 
   var toastTimer = null;
@@ -235,6 +281,20 @@
       var dd = String(d.getDate()).padStart(2, '0');
       var mm = String(d.getMonth() + 1).padStart(2, '0');
       return dd + '/' + mm + '/' + d.getFullYear();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function formatDateTimeVi(iso) {
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      var dd = String(d.getDate()).padStart(2, '0');
+      var mm = String(d.getMonth() + 1).padStart(2, '0');
+      var hh = String(d.getHours()).padStart(2, '0');
+      var mi = String(d.getMinutes()).padStart(2, '0');
+      return dd + '/' + mm + '/' + d.getFullYear() + ' · ' + hh + ':' + mi;
     } catch (e) {
       return '';
     }
@@ -327,12 +387,56 @@
     return 'Thanh toán khi nhận hàng (COD)';
   }
 
+  // ---------- Shipper -> Admin Comment Service (sẵn sàng thay bằng API Backend) ----------
+  // Sau này kết nối Backend: thay thân các hàm này bằng fetch GET/POST/DELETE /api/orders/:code/shipper-comments
+  function getShipperComments(orderCode) {
+    var list = state.shipperComments && state.shipperComments[orderCode];
+    return Array.isArray(list) ? list : [];
+  }
+
+  function addShipperComment(orderCode, payload) {
+    if (!state.shipperComments || typeof state.shipperComments !== 'object') {
+      state.shipperComments = {};
+    }
+    if (!Array.isArray(state.shipperComments[orderCode])) {
+      state.shipperComments[orderCode] = [];
+    }
+    var entry = {
+      id: 'sc-' + Date.now(),
+      orderCode: orderCode,
+      shipperName: payload.shipperName,
+      shipperCode: payload.shipperCode || '',
+      category: payload.category || 'update',
+      priority: payload.priority || 'normal',
+      message: payload.message,
+      createdAt: new Date().toISOString(),
+      adminStatus: 'pending'
+    };
+    state.shipperComments[orderCode].unshift(entry);
+    writeStorage(STORAGE_KEYS.shipperComments, state.shipperComments);
+
+    state.shipperIdentity = {
+      shipperName: payload.shipperName,
+      shipperCode: payload.shipperCode || ''
+    };
+    writeStorage(STORAGE_KEYS.shipperIdentity, state.shipperIdentity);
+    return entry;
+  }
+
+  function deleteShipperComment(orderCode, commentId) {
+    var list = getShipperComments(orderCode);
+    state.shipperComments[orderCode] = list.filter(function (c) { return c.id !== commentId; });
+    writeStorage(STORAGE_KEYS.shipperComments, state.shipperComments);
+  }
+
   function loadInitialState() {
     state.profile = readStorage(STORAGE_KEYS.profile, DEFAULT_PROFILE);
     state.addresses = readStorage(STORAGE_KEYS.addresses, DEFAULT_ADDRESSES);
     state.wishlist = readStorage(STORAGE_KEYS.wishlist, DEFAULT_WISHLIST);
     state.security = readStorage(STORAGE_KEYS.security, DEFAULT_SECURITY);
     state.orders = readStorage(STORAGE_KEYS.orders, DEFAULT_ORDERS);
+    state.shipperComments = readStorage(STORAGE_KEYS.shipperComments, DEFAULT_SHIPPER_COMMENTS);
+    state.shipperIdentity = readStorage(STORAGE_KEYS.shipperIdentity, DEFAULT_SHIPPER_IDENTITY);
 
     // Nếu người dùng vừa đặt hàng ở trang checkout.html, tự động ghép vào danh sách đơn
     var lastOrder = readStorage('lastOrder', null);
@@ -431,6 +535,13 @@
     var primaryBtnText = (order.status === 'shipping' || order.status === 'processing') ? 'Theo dõi' : 'Chi tiết';
     var secondaryLinkText = order.status === 'delivered' ? 'Mua lại' : 'Xem chi tiết';
     var secondaryAction = order.status === 'delivered' ? 'reorder' : 'detail';
+    var shipperNotes = getShipperComments(order.code);
+    var hasUrgentNote = shipperNotes.some(function (c) {
+      return c.priority === 'urgent' && c.adminStatus !== 'acknowledged';
+    });
+    var shipperPillLabel = shipperNotes.length > 0
+      ? shipperNotes.length + ' ghi chú Shipper'
+      : 'Ghi chú Shipper';
 
     return (
       '<article class="order-card" data-order-code="' + esc(order.code) + '">' +
@@ -451,6 +562,10 @@
       '  </div>' +
       '  <div class="order-footer">' +
       '    <p class="order-footer__note">' + esc(order.statusNote) + '</p>' +
+      '    <button type="button" class="order-shipper-pill' + (hasUrgentNote ? ' order-shipper-pill--urgent' : '') + '" data-order-action="shipper-notes" data-code="' + esc(order.code) + '" title="Xem và gửi ghi chú từ Shipper tới Admin">' +
+      '      <i data-lucide="truck"></i>' +
+      '      <span>' + shipperPillLabel + '</span>' +
+      '    </button>' +
       '    <button type="button" class="order-footer__link" data-order-action="' + secondaryAction + '" data-code="' + esc(order.code) + '">' + secondaryLinkText + '</button>' +
       '    <button type="button" class="account-action-btn" data-order-action="detail" data-code="' + esc(order.code) + '">' +
       '      <i data-lucide="arrow-right"></i>' +
@@ -484,8 +599,118 @@
     refreshIcons();
   }
 
+  // ---------- Render khối Ghi chú từ Shipper gửi Admin trong Modal ----------
+  function shipperCommentItemHtml(comment) {
+    var catLabel = SHIPPER_CATEGORY_LABELS[comment.category] || 'Cập nhật giao hàng';
+    var isUrgent = comment.priority === 'urgent';
+    var isAck = comment.adminStatus === 'acknowledged';
+    var adminBadgeClass = isAck ? 'shipper-tag--acknowledged' : 'shipper-tag--pending';
+    var adminBadgeText = isAck ? 'Admin đã tiếp nhận' : 'Chờ Admin xem';
+    var timeLabel = formatDateTimeVi(comment.createdAt) || 'Vừa xong';
+
+    return (
+      '<article class="shipper-comment' + (isUrgent ? ' shipper-comment--urgent' : '') + '">' +
+      '  <div class="shipper-comment__top">' +
+      '    <div class="shipper-comment__author">' +
+      '      <span class="shipper-comment__avatar" aria-hidden="true">' + esc(getInitials(comment.shipperName)) + '</span>' +
+      '      <span class="shipper-comment__name">' + esc(comment.shipperName) +
+      (comment.shipperCode ? ' <span class="shipper-comment__code">(' + esc(comment.shipperCode) + ')</span>' : '') +
+      '      </span>' +
+      '    </div>' +
+      '    <div class="shipper-comment__badges">' +
+      '      <span class="shipper-tag shipper-tag--category">' + esc(catLabel) + '</span>' +
+      (isUrgent ? '<span class="shipper-tag shipper-tag--urgent">Khẩn cấp</span>' : '') +
+      '      <span class="shipper-tag ' + adminBadgeClass + '">' + adminBadgeText + '</span>' +
+      '    </div>' +
+      '  </div>' +
+      '  <p class="shipper-comment__message">' + esc(comment.message) + '</p>' +
+      '  <div class="shipper-comment__foot">' +
+      '    <span>Gửi tới Admin · ' + esc(timeLabel) + '</span>' +
+      '    <button type="button" class="shipper-comment__delete" data-shipper-delete="' + esc(comment.id) + '" data-order-code="' + esc(comment.orderCode) + '">Xóa</button>' +
+      '  </div>' +
+      '</article>'
+    );
+  }
+
+  function renderShipperCommentsList(orderCode) {
+    var comments = getShipperComments(orderCode);
+    var listEl = $('shipperCommentsList');
+    var countEl = $('shipperNotesCount');
+    if (countEl) {
+      countEl.textContent = comments.length + ' ghi chú';
+    }
+    if (!listEl) return;
+    if (comments.length === 0) {
+      listEl.innerHTML =
+        '<div class="shipper-notes__empty">Chưa có ghi chú nào từ shipper gửi đến Admin cho đơn hàng này.</div>';
+    } else {
+      listEl.innerHTML = comments.map(shipperCommentItemHtml).join('');
+    }
+  }
+
+  function shipperNotesSectionHtml(order) {
+    var comments = getShipperComments(order.code);
+    var identity = state.shipperIdentity || DEFAULT_SHIPPER_IDENTITY;
+    var listHtml = comments.length === 0
+      ? '<div class="shipper-notes__empty">Chưa có ghi chú nào từ shipper gửi đến Admin cho đơn hàng này.</div>'
+      : comments.map(shipperCommentItemHtml).join('');
+
+    return (
+      '<section class="shipper-notes" id="shipperNotesSection" aria-label="Ghi chú từ Shipper gửi Admin">' +
+      '  <div class="shipper-notes__head">' +
+      '    <div>' +
+      '      <h4 class="shipper-notes__title"><i data-lucide="truck"></i><span>Ghi chú Shipper gửi Admin</span></h4>' +
+      '      <p class="shipper-notes__sub">Báo cáo tiến độ giao nhận hoặc sự cố phát sinh của đơn ' + esc(order.code) + ' trực tiếp cho quản trị viên.</p>' +
+      '    </div>' +
+      '    <span class="shipper-notes__count" id="shipperNotesCount">' + comments.length + ' ghi chú</span>' +
+      '  </div>' +
+      '  <div class="shipper-notes__list" id="shipperCommentsList">' + listHtml + '</div>' +
+      '  <form class="shipper-note-form" id="shipperNoteForm" data-order-code="' + esc(order.code) + '" novalidate>' +
+      '    <span class="shipper-note-form__heading">Gửi báo cáo / ghi chú mới đến Admin</span>' +
+      '    <div class="form-grid-2">' +
+      '      <div class="form-field">' +
+      '        <label for="shipperNameInput">Tên shipper</label>' +
+      '        <input type="text" id="shipperNameInput" value="' + esc(identity.shipperName || '') + '" placeholder="Ví dụ: Trần Quốc Huy" required />' +
+      '      </div>' +
+      '      <div class="form-field">' +
+      '        <label for="shipperCodeInput">Mã shipper</label>' +
+      '        <input type="text" id="shipperCodeInput" value="' + esc(identity.shipperCode || '') + '" placeholder="Ví dụ: SHP-042" />' +
+      '      </div>' +
+      '      <div class="form-field">' +
+      '        <label for="shipperCategorySelect">Phân loại báo cáo</label>' +
+      '        <select id="shipperCategorySelect">' +
+      '          <option value="update">Cập nhật giao hàng</option>' +
+      '          <option value="delay">Trễ hẹn / Đổi lịch</option>' +
+      '          <option value="unreachable">Không liên lạc được khách</option>' +
+      '          <option value="issue">Sự cố hàng hóa / Địa chỉ</option>' +
+      '          <option value="completed">Báo cáo hoàn tất</option>' +
+      '        </select>' +
+      '      </div>' +
+      '      <div class="form-field">' +
+      '        <label for="shipperPrioritySelect">Mức độ ưu tiên</label>' +
+      '        <select id="shipperPrioritySelect">' +
+      '          <option value="normal">Bình thường</option>' +
+      '          <option value="urgent">Khẩn cấp (Cần Admin xử lý ngay)</option>' +
+      '        </select>' +
+      '      </div>' +
+      '    </div>' +
+      '    <div class="form-field">' +
+      '      <label for="shipperMessageInput">Nội dung gửi Admin</label>' +
+      '      <textarea id="shipperMessageInput" maxlength="500" placeholder="Nhập tình trạng giao hàng, lý do hẹn lại hoặc vấn đề cần Admin hỗ trợ..." required></textarea>' +
+      '    </div>' +
+      '    <div class="shipper-note-form__bottom">' +
+      '      <span class="shipper-note-form__hint" id="shipperCharCount">0 / 500 ký tự · Lưu theo mã đơn hàng</span>' +
+      '      <button type="submit" class="account-btn-primary">' +
+      '        <i data-lucide="send"></i><span>Gửi đến Admin</span>' +
+      '      </button>' +
+      '    </div>' +
+      '  </form>' +
+      '</section>'
+    );
+  }
+
   // ---------- Modal Chi tiết & Theo dõi đơn hàng ----------
-  function openOrderModal(code) {
+  function openOrderModal(code, focusShipperNotes) {
     var order = state.orders.find(function (o) { return o.code === code; });
     if (!order) return;
 
@@ -541,6 +766,7 @@
       '  <div class="modal-summary__row"><span>Phí vận chuyển</span><span>' + (order.shippingFee > 0 ? money(order.shippingFee) : 'Miễn phí') + '</span></div>' +
       '  <div class="modal-summary__row modal-summary__row--total"><span>Tổng thanh toán</span><span>' + money(order.total) + '</span></div>' +
       '</div>' +
+      shipperNotesSectionHtml(order) +
       '<div class="account-modal__footer">' +
       (canCancel
         ? '<button type="button" class="account-action-btn account-action-btn--danger" data-modal-cancel="' + esc(order.code) + '">Hủy đơn hàng</button>'
@@ -552,6 +778,17 @@
 
     modal.hidden = false;
     refreshIcons();
+
+    if (focusShipperNotes) {
+      var notesSection = $('shipperNotesSection');
+      if (notesSection) {
+        notesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      var msgInput = $('shipperMessageInput');
+      if (msgInput) {
+        setTimeout(function () { msgInput.focus(); }, 180);
+      }
+    }
   }
 
   function closeOrderModal() {
@@ -721,13 +958,15 @@
 
     // Event delegation toàn trang cho đơn hàng, địa chỉ, yêu thích, modal
     document.addEventListener('click', function (e) {
-      // Xem chi tiết / Mua lại từ order card
+      // Xem chi tiết / Ghi chú Shipper / Mua lại từ order card
       var orderBtn = e.target.closest('[data-order-action]');
       if (orderBtn) {
         var action = orderBtn.getAttribute('data-order-action');
         var code = orderBtn.getAttribute('data-code');
         if (action === 'detail') {
-          openOrderModal(code);
+          openOrderModal(code, false);
+        } else if (action === 'shipper-notes') {
+          openOrderModal(code, true);
         } else if (action === 'reorder') {
           var targetOrder = state.orders.find(function (o) { return o.code === code; });
           if (targetOrder) {
@@ -735,6 +974,18 @@
             showToast('Đã thêm sản phẩm từ đơn ' + code + ' vào giỏ hàng.');
           }
         }
+        return;
+      }
+
+      // Xóa ghi chú Shipper -> Admin trong modal
+      var delShipperBtn = e.target.closest('[data-shipper-delete]');
+      if (delShipperBtn) {
+        var commentId = delShipperBtn.getAttribute('data-shipper-delete');
+        var orderCode = delShipperBtn.getAttribute('data-order-code');
+        deleteShipperComment(orderCode, commentId);
+        renderShipperCommentsList(orderCode);
+        renderOrders();
+        showToast('Đã xóa ghi chú shipper.');
         return;
       }
 
@@ -833,6 +1084,57 @@
         if (soModal) soModal.hidden = true;
         return;
       }
+    });
+
+    // Đếm ký tự & gửi form Shipper -> Admin bên trong modal đơn hàng
+    document.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'shipperMessageInput') {
+        var counter = $('shipperCharCount');
+        if (counter) {
+          counter.textContent = e.target.value.length + ' / 500 ký tự · Lưu theo mã đơn hàng';
+        }
+      }
+    });
+
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!form || form.id !== 'shipperNoteForm') return;
+      e.preventDefault();
+
+      var orderCode = form.getAttribute('data-order-code');
+      var shipperName = ($('shipperNameInput').value || '').trim();
+      var shipperCode = ($('shipperCodeInput').value || '').trim();
+      var category = $('shipperCategorySelect').value || 'update';
+      var priority = $('shipperPrioritySelect').value || 'normal';
+      var message = ($('shipperMessageInput').value || '').trim();
+
+      if (!shipperName) {
+        showToast('Vui lòng nhập tên shipper.');
+        $('shipperNameInput').focus();
+        return;
+      }
+      if (!message) {
+        showToast('Vui lòng nhập nội dung ghi chú gửi đến Admin.');
+        $('shipperMessageInput').focus();
+        return;
+      }
+
+      addShipperComment(orderCode, {
+        shipperName: shipperName,
+        shipperCode: shipperCode,
+        category: category,
+        priority: priority,
+        message: message
+      });
+
+      $('shipperMessageInput').value = '';
+      var counter = $('shipperCharCount');
+      if (counter) counter.textContent = '0 / 500 ký tự · Lưu theo mã đơn hàng';
+
+      renderShipperCommentsList(orderCode);
+      renderOrders();
+      refreshIcons();
+      showToast('Đã gửi ghi chú từ shipper tới Admin cho đơn ' + orderCode + '.');
     });
 
     // Lưu thông tin cá nhân
