@@ -1,8 +1,8 @@
 /* =========================================================
-   TECHZONE Admin - Products Page Styles
+   CTTSHOP Quản trị - Giao diện trang Sản phẩm
    ========================================================= */
 
-/* ---------- Product Tabs ---------- */
+/* ---------- Tabs sản phẩm ---------- */
 .product-tabs {
   display: flex;
   align-items: center;
@@ -45,7 +45,7 @@
   border-radius: 2px 2px 0 0;
 }
 
-/* ---------- Table Toolbar ---------- */
+/* ---------- Thanh công cụ bảng ---------- */
 .table-toolbar {
   padding: 20px;
   display: flex;
@@ -93,7 +93,7 @@
   gap: 10px;
 }
 
-/* ---------- Product Table Cells ---------- */
+/* ---------- Ô dữ liệu bảng sản phẩm ---------- */
 .checkbox-input {
   width: 15px;
   height: 15px;
@@ -133,12 +133,14 @@
 .category-cell {
   font-size: 11px;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .price-cell {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-main);
+  white-space: nowrap;
 }
 
 .stock-stack {
@@ -151,6 +153,7 @@
 .stock-count {
   font-size: 12px;
   color: var(--text-main);
+  white-space: nowrap;
 }
 
 .row-actions {
@@ -165,7 +168,7 @@
   height: 15px;
 }
 
-/* ---------- Pagination ---------- */
+/* ---------- Phân trang ---------- */
 .table-pagination {
   padding: 20px;
   display: flex;

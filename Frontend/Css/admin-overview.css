@@ -1,6 +1,11 @@
 /* =========================================================
-   TECHZONE Admin - Overview Page Styles
+   CTTSHOP Quản trị - Giao diện trang Tổng quan
    ========================================================= */
+
+.metric-value {
+  font-size: clamp(24px, 2.2vw, 30px);
+  white-space: nowrap;
+}
 
 .reporting-period {
   display: flex;
@@ -14,7 +19,7 @@
   color: var(--text-muted);
 }
 
-/* ---------- Sales Analytics Row ---------- */
+/* ---------- Hàng phân tích bán hàng ---------- */
 .sales-analytics {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 295px;
@@ -56,16 +61,17 @@
   display: flex;
   align-items: baseline;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .chart-total {
-  font-size: 28px;
+  font-size: clamp(22px, 2.2vw, 28px);
   font-weight: 400;
   color: var(--text-main);
   line-height: 1.3;
 }
 
-/* ---------- Bar Chart ---------- */
+/* ---------- Biểu đồ cột ---------- */
 .chart-plot {
   display: flex;
   align-items: flex-end;
@@ -78,11 +84,12 @@
   flex-direction: column;
   justify-content: space-between;
   height: 182px;
-  width: 34px;
+  width: 44px;
   font-size: 9px;
   color: var(--text-muted);
   padding-bottom: 2px;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .revenue-bars {
@@ -136,7 +143,7 @@
   color: var(--text-muted);
 }
 
-/* ---------- Category Donut ---------- */
+/* ---------- Biểu đồ tròn danh mục ---------- */
 .donut-wrapper {
   position: relative;
   width: 162px;
@@ -213,7 +220,7 @@
   color: var(--text-main);
 }
 
-/* ---------- Recent Orders ---------- */
+/* ---------- Đơn hàng gần đây ---------- */
 .table-card-header {
   padding: 22px;
   display: flex;

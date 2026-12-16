@@ -1,8 +1,18 @@
-/* TECHZONE Admin - Products Page Logic */
+/* CTTSHOP Quản trị - Logic trang Quản lý sản phẩm */
 (function () {
   'use strict';
 
   const PAGE_SIZE = 7;
+
+  const CATEGORY_LABELS = {
+    Laptop: 'Laptop',
+    Smartphone: 'Điện thoại'
+  };
+
+  const STATUS_LABELS = {
+    Published: 'Đang hiển thị',
+    Draft: 'Bản nháp'
+  };
 
   const FALLBACK_SVG =
     'data:image/svg+xml;utf8,' +
@@ -13,93 +23,93 @@
   const PRODUCTS = [
     {
       name: 'MacBook Air 13"',
-      sku: 'TZ-MBA-M4',
+      sku: 'CTT-MBA-13',
       category: 'Laptop',
-      price: 1199,
+      price: 27990000,
       stock: 48,
       status: 'Published',
       img: 'https://ttcenter.com.vn/uploads/product/qpyjh8ry-2549-macbook-air-m5-13-inch-2026-10cpu-8gpu-16gb-512gb-new.jpg'
     },
     {
       name: 'Dell XPS 13',
-      sku: 'TZ-XPS-13',
+      sku: 'CTT-XPS-13',
       category: 'Laptop',
-      price: 1399,
+      price: 32990000,
       stock: 26,
       status: 'Published',
       img: 'https://ttcenter.com.vn/uploads/product/g6fcd9op-3421-dell-xps-13-dx13260-2026-core-5-320-8gb-512gb-13-4-2-5k-touch-new.jpg'
     },
     {
       name: 'ASUS Zenbook 14 OLED',
-      sku: 'TZ-ZEN-14',
+      sku: 'CTT-ZEN-14',
       category: 'Laptop',
-      price: 999,
+      price: 22990000,
       stock: 34,
       status: 'Published',
-      img: FALLBACK_SVG
+      img: 'https://ttcenter.com.vn/uploads/product/iixmc2wj-1909-asus-zenbook-14-oled-ux3405-2025-ultra-9-285h-ram-32gb-ssd-1tb-14-3k-oled-120hz-new.jpg'
     },
     {
       name: 'Lenovo Yoga 7 14"',
-      sku: 'TZ-YOGA-7',
+      sku: 'CTT-YOGA-7',
       category: 'Laptop',
-      price: 899,
+      price: 21990000,
       stock: 19,
       status: 'Published',
-      img: FALLBACK_SVG
+      img: 'https://ttcenter.com.vn/uploads/product/7ze5katp-2442-lenovo-yoga-7-2-in-1-14iml9-core-ultra-7-155h-32gb-1tb-intel-arc-14-inch-2-8k-wqxga-120hz-new.jpg'
     },
     {
       name: 'HP Spectre x360 14"',
-      sku: 'TZ-SPECTRE-14',
+      sku: 'CTT-SPECTRE-14',
       category: 'Laptop',
-      price: 1499,
+      price: 37990000,
       stock: 12,
       status: 'Published',
       img: FALLBACK_SVG
     },
     {
-      name: 'Samsung Galaxy Book4',
-      sku: 'TZ-BOOK-4',
+      name: 'MacBook Pro 14"',
+      sku: 'CTT-MBP-14',
       category: 'Laptop',
-      price: 1099,
+      price: 45990000,
       stock: 31,
       status: 'Published',
-      img: FALLBACK_SVG
+      img: 'https://ttcenter.com.vn/uploads/product/5kqgin1j-1887-macbook-pro-14inch-m2-pro-16gb-1tb-like-new.jpg'
     },
     {
-      name: 'iPhone 16 Pro',
-      sku: 'TZ-IP16-PRO',
+      name: 'iPhone 17 Pro',
+      sku: 'CTT-IP17-PRO',
       category: 'Smartphone',
-      price: 999,
+      price: 31990000,
       stock: 64,
       status: 'Published',
-      img: FALLBACK_SVG
+      img: 'https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-256-gb.png'
     },
     {
-      name: 'Samsung Galaxy S25',
-      sku: 'TZ-SGS-25',
+      name: 'Samsung Galaxy S26',
+      sku: 'CTT-SGS-26',
       category: 'Smartphone',
-      price: 899,
+      price: 20500000,
       stock: 8,
       status: 'Published',
-      img: FALLBACK_SVG
+      img: 'https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-1.jpg'
     },
     {
-      name: 'Google Pixel 9',
-      sku: 'TZ-PIX-9',
+      name: 'Xiaomi 17 Ultra',
+      sku: 'CTT-XM17-U',
       category: 'Smartphone',
-      price: 799,
+      price: 29890000,
       stock: 10,
       status: 'Published',
-      img: FALLBACK_SVG
+      img: 'https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-17-ultra-den.jpg'
     },
     {
-      name: 'MacBook Pro 16" M4 Max',
-      sku: 'TZ-MBP-16',
+      name: 'MacBook Pro 16"',
+      sku: 'CTT-MBP-16',
       category: 'Laptop',
-      price: 3499,
+      price: 74990000,
       stock: 15,
       status: 'Draft',
-      img: FALLBACK_SVG
+      img: 'https://ttcenter.com.vn/uploads/product/16lhm5au-505-macbook-pro-16inch-m2-pro-16gb-512gb.jpg'
     }
   ];
 
@@ -108,6 +118,14 @@
   let categoryFilter = 'All';
   let statusFilter = 'All';
   let currentPage = 1;
+
+  function normalizeText(value) {
+    return String(value || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+  }
 
   function showToast(message) {
     const container = document.getElementById('toastContainer');
@@ -120,7 +138,15 @@
   }
 
   function formatPrice(amount) {
-    return '$' + Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return Number(amount).toLocaleString('vi-VN') + '₫';
+  }
+
+  function getCategoryLabel(category) {
+    return CATEGORY_LABELS[category] || category;
+  }
+
+  function getStatusLabel(status) {
+    return STATUS_LABELS[status] || status;
   }
 
   function isLowStock(product) {
@@ -137,8 +163,8 @@
       if (statusFilter !== 'All' && p.status !== statusFilter) return false;
 
       if (searchQuery) {
-        const q = searchQuery.toLowerCase();
-        const hay = `${p.name} ${p.sku} ${p.category}`.toLowerCase();
+        const q = normalizeText(searchQuery);
+        const hay = normalizeText(`${p.name} ${p.sku} ${p.category} ${getCategoryLabel(p.category)}`);
         if (!hay.includes(q)) return false;
       }
 
@@ -162,7 +188,7 @@
       tbody.innerHTML = `
         <tr>
           <td colspan="7" style="text-align:center; padding: 36px 20px; color: var(--text-muted);">
-            No products match your current filter.
+            Không có sản phẩm nào phù hợp với bộ lọc hiện tại.
           </td>
         </tr>
       `;
@@ -171,14 +197,14 @@
         .map((product) => {
           const globalIndex = PRODUCTS.indexOf(product);
           const lowStockBadge = isLowStock(product)
-            ? `<span class="status-badge warning">Low stock</span>`
+            ? `<span class="status-badge warning">Sắp hết hàng</span>`
             : '';
           const statusClass = product.status === 'Published' ? 'success' : 'neutral';
 
           return `
             <tr>
               <td>
-                <input type="checkbox" class="checkbox-input row-checkbox" aria-label="Select ${product.name}" />
+                <input type="checkbox" class="checkbox-input row-checkbox" aria-label="Chọn ${product.name}" />
               </td>
               <td>
                 <div class="product-identity">
@@ -194,21 +220,21 @@
                   </div>
                 </div>
               </td>
-              <td class="category-cell">${product.category}</td>
+              <td class="category-cell">${getCategoryLabel(product.category)}</td>
               <td class="price-cell">${formatPrice(product.price)}</td>
               <td>
                 <div class="stock-stack">
-                  <span class="stock-count">${product.stock} in stock</span>
+                  <span class="stock-count">${product.stock} trong kho</span>
                   ${lowStockBadge}
                 </div>
               </td>
-              <td><span class="status-badge ${statusClass}">${product.status}</span></td>
+              <td><span class="status-badge ${statusClass}">${getStatusLabel(product.status)}</span></td>
               <td>
                 <div class="row-actions">
-                  <button class="icon-btn" type="button" title="Edit" data-edit-index="${globalIndex}">
+                  <button class="icon-btn" type="button" title="Chỉnh sửa" data-edit-index="${globalIndex}">
                     <i data-lucide="pencil"></i>
                   </button>
-                  <button class="icon-btn" type="button" title="More actions" data-more-index="${globalIndex}">
+                  <button class="icon-btn" type="button" title="Thao tác khác" data-more-index="${globalIndex}">
                     <i data-lucide="ellipsis"></i>
                   </button>
                 </div>
@@ -222,7 +248,7 @@
     if (summaryEl) {
       const from = filtered.length === 0 ? 0 : start + 1;
       const to = Math.min(start + PAGE_SIZE, filtered.length);
-      summaryEl.textContent = `Showing ${from}–${to} of ${filtered.length} products`;
+      summaryEl.textContent = `Hiển thị ${from}–${to} trong tổng số ${filtered.length} sản phẩm`;
     }
 
     renderPagination(totalPages);
@@ -234,7 +260,7 @@
     tbody.querySelectorAll('[data-more-index]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const prod = PRODUCTS[Number(btn.dataset.moreIndex)];
-        if (prod) showToast(`Selected ${prod.name} (${prod.sku})`);
+        if (prod) showToast(`Đã chọn ${prod.name} (${prod.sku})`);
       });
     });
 
@@ -249,7 +275,7 @@
 
     const buttons = [];
     buttons.push(
-      `<button class="page-btn" type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`
+      `<button class="page-btn" type="button" aria-label="Trang trước" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`
     );
 
     for (let i = 1; i <= totalPages; i++) {
@@ -259,7 +285,7 @@
     }
 
     buttons.push(
-      `<button class="page-btn" type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>›</button>`
+      `<button class="page-btn" type="button" aria-label="Trang sau" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>›</button>`
     );
 
     controlsEl.innerHTML = buttons.join('');
@@ -292,7 +318,7 @@
 
     if (editIndex >= 0 && PRODUCTS[editIndex]) {
       const p = PRODUCTS[editIndex];
-      titleEl.textContent = 'Edit product';
+      titleEl.textContent = 'Chỉnh sửa sản phẩm';
       nameInput.value = p.name;
       skuInput.value = p.sku;
       catInput.value = p.category;
@@ -300,7 +326,7 @@
       stockInput.value = p.stock;
       statusInput.value = p.status;
     } else {
-      titleEl.textContent = 'Add product';
+      titleEl.textContent = 'Thêm sản phẩm';
       document.getElementById('productForm').reset();
     }
 
@@ -396,10 +422,10 @@
 
         if (editIdx >= 0) {
           PRODUCTS[editIdx] = item;
-          showToast(`Updated ${item.name}`);
+          showToast(`Đã cập nhật ${item.name}`);
         } else {
           PRODUCTS.unshift(item);
-          showToast(`Added ${item.name}`);
+          showToast(`Đã thêm ${item.name}`);
         }
 
         closeModal();
@@ -412,7 +438,7 @@
       csvInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (file) {
-          showToast(`Imported ${file.name}`);
+          showToast(`Đã nhập tệp ${file.name}`);
           e.target.value = '';
         }
       });
@@ -420,13 +446,13 @@
 
     const notifBtn = document.getElementById('notificationBtn');
     if (notifBtn) {
-      notifBtn.addEventListener('click', () => showToast('3 products are running low on stock'));
+      notifBtn.addEventListener('click', () => showToast('Có 3 sản phẩm đang sắp hết hàng'));
     }
 
     document.querySelectorAll('[data-placeholder-nav]').forEach((el) => {
       el.addEventListener('click', (e) => {
         e.preventDefault();
-        showToast(`${el.dataset.placeholderNav} page is coming soon`);
+        showToast(`Trang ${el.dataset.placeholderNav} đang được phát triển`);
       });
     });
   }
