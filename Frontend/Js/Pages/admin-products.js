@@ -1,0 +1,441 @@
+/* TECHZONE Admin - Products Page Logic */
+(function () {
+  'use strict';
+
+  const PAGE_SIZE = 7;
+
+  const FALLBACK_SVG =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="116" height="104" viewBox="0 0 116 104"><rect width="116" height="104" rx="16" fill="#EAF4FF"/><rect x="30" y="28" width="56" height="38" rx="4" fill="#2878D0" opacity="0.2" stroke="#2878D0" stroke-width="2"/><path d="M22 72h72" stroke="#2878D0" stroke-width="3" stroke-linecap="round"/></svg>'
+    );
+
+  const PRODUCTS = [
+    {
+      name: 'MacBook Air 13"',
+      sku: 'TZ-MBA-M4',
+      category: 'Laptop',
+      price: 1199,
+      stock: 48,
+      status: 'Published',
+      img: 'https://ttcenter.com.vn/uploads/product/qpyjh8ry-2549-macbook-air-m5-13-inch-2026-10cpu-8gpu-16gb-512gb-new.jpg'
+    },
+    {
+      name: 'Dell XPS 13',
+      sku: 'TZ-XPS-13',
+      category: 'Laptop',
+      price: 1399,
+      stock: 26,
+      status: 'Published',
+      img: 'https://ttcenter.com.vn/uploads/product/g6fcd9op-3421-dell-xps-13-dx13260-2026-core-5-320-8gb-512gb-13-4-2-5k-touch-new.jpg'
+    },
+    {
+      name: 'ASUS Zenbook 14 OLED',
+      sku: 'TZ-ZEN-14',
+      category: 'Laptop',
+      price: 999,
+      stock: 34,
+      status: 'Published',
+      img: FALLBACK_SVG
+    },
+    {
+      name: 'Lenovo Yoga 7 14"',
+      sku: 'TZ-YOGA-7',
+      category: 'Laptop',
+      price: 899,
+      stock: 19,
+      status: 'Published',
+      img: FALLBACK_SVG
+    },
+    {
+      name: 'HP Spectre x360 14"',
+      sku: 'TZ-SPECTRE-14',
+      category: 'Laptop',
+      price: 1499,
+      stock: 12,
+      status: 'Published',
+      img: FALLBACK_SVG
+    },
+    {
+      name: 'Samsung Galaxy Book4',
+      sku: 'TZ-BOOK-4',
+      category: 'Laptop',
+      price: 1099,
+      stock: 31,
+      status: 'Published',
+      img: FALLBACK_SVG
+    },
+    {
+      name: 'iPhone 16 Pro',
+      sku: 'TZ-IP16-PRO',
+      category: 'Smartphone',
+      price: 999,
+      stock: 64,
+      status: 'Published',
+      img: FALLBACK_SVG
+    },
+    {
+      name: 'Samsung Galaxy S25',
+      sku: 'TZ-SGS-25',
+      category: 'Smartphone',
+      price: 899,
+      stock: 8,
+      status: 'Published',
+      img: FALLBACK_SVG
+    },
+    {
+      name: 'Google Pixel 9',
+      sku: 'TZ-PIX-9',
+      category: 'Smartphone',
+      price: 799,
+      stock: 10,
+      status: 'Published',
+      img: FALLBACK_SVG
+    },
+    {
+      name: 'MacBook Pro 16" M4 Max',
+      sku: 'TZ-MBP-16',
+      category: 'Laptop',
+      price: 3499,
+      stock: 15,
+      status: 'Draft',
+      img: FALLBACK_SVG
+    }
+  ];
+
+  let activeTab = 'all';
+  let searchQuery = '';
+  let categoryFilter = 'All';
+  let statusFilter = 'All';
+  let currentPage = 1;
+
+  function showToast(message) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 2600);
+  }
+
+  function formatPrice(amount) {
+    return '$' + Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function isLowStock(product) {
+    return product.stock <= 12;
+  }
+
+  function getFilteredProducts() {
+    return PRODUCTS.filter((p) => {
+      if (activeTab === 'published' && p.status !== 'Published') return false;
+      if (activeTab === 'draft' && p.status !== 'Draft') return false;
+      if (activeTab === 'low_stock' && !isLowStock(p)) return false;
+
+      if (categoryFilter !== 'All' && p.category !== categoryFilter) return false;
+      if (statusFilter !== 'All' && p.status !== statusFilter) return false;
+
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const hay = `${p.name} ${p.sku} ${p.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      return true;
+    });
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('productsTableBody');
+    const summaryEl = document.getElementById('paginationSummary');
+    if (!tbody) return;
+
+    const filtered = getFilteredProducts();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+    if (pageItems.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align:center; padding: 36px 20px; color: var(--text-muted);">
+            No products match your current filter.
+          </td>
+        </tr>
+      `;
+    } else {
+      tbody.innerHTML = pageItems
+        .map((product) => {
+          const globalIndex = PRODUCTS.indexOf(product);
+          const lowStockBadge = isLowStock(product)
+            ? `<span class="status-badge warning">Low stock</span>`
+            : '';
+          const statusClass = product.status === 'Published' ? 'success' : 'neutral';
+
+          return `
+            <tr>
+              <td>
+                <input type="checkbox" class="checkbox-input row-checkbox" aria-label="Select ${product.name}" />
+              </td>
+              <td>
+                <div class="product-identity">
+                  <img
+                    class="product-thumb"
+                    src="${product.img}"
+                    alt="${product.name}"
+                    onerror="this.onerror=null;this.src='${FALLBACK_SVG}'"
+                  />
+                  <div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-sku">${product.sku}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="category-cell">${product.category}</td>
+              <td class="price-cell">${formatPrice(product.price)}</td>
+              <td>
+                <div class="stock-stack">
+                  <span class="stock-count">${product.stock} in stock</span>
+                  ${lowStockBadge}
+                </div>
+              </td>
+              <td><span class="status-badge ${statusClass}">${product.status}</span></td>
+              <td>
+                <div class="row-actions">
+                  <button class="icon-btn" type="button" title="Edit" data-edit-index="${globalIndex}">
+                    <i data-lucide="pencil"></i>
+                  </button>
+                  <button class="icon-btn" type="button" title="More actions" data-more-index="${globalIndex}">
+                    <i data-lucide="ellipsis"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    if (summaryEl) {
+      const from = filtered.length === 0 ? 0 : start + 1;
+      const to = Math.min(start + PAGE_SIZE, filtered.length);
+      summaryEl.textContent = `Showing ${from}–${to} of ${filtered.length} products`;
+    }
+
+    renderPagination(totalPages);
+
+    tbody.querySelectorAll('[data-edit-index]').forEach((btn) => {
+      btn.addEventListener('click', () => openModal(Number(btn.dataset.editIndex)));
+    });
+
+    tbody.querySelectorAll('[data-more-index]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const prod = PRODUCTS[Number(btn.dataset.moreIndex)];
+        if (prod) showToast(`Selected ${prod.name} (${prod.sku})`);
+      });
+    });
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  }
+
+  function renderPagination(totalPages) {
+    const controlsEl = document.getElementById('pageControls');
+    if (!controlsEl) return;
+
+    const buttons = [];
+    buttons.push(
+      `<button class="page-btn" type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`
+    );
+
+    for (let i = 1; i <= totalPages; i++) {
+      buttons.push(
+        `<button class="page-btn ${i === currentPage ? 'is-active' : ''}" type="button" data-page="${i}">${i}</button>`
+      );
+    }
+
+    buttons.push(
+      `<button class="page-btn" type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>›</button>`
+    );
+
+    controlsEl.innerHTML = buttons.join('');
+
+    controlsEl.querySelectorAll('[data-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Number(btn.dataset.page);
+        if (next >= 1 && next <= totalPages) {
+          currentPage = next;
+          renderTable();
+        }
+      });
+    });
+  }
+
+  function openModal(editIndex = -1) {
+    const backdrop = document.getElementById('productModalBackdrop');
+    const titleEl = document.getElementById('modalTitle');
+    const idxInput = document.getElementById('productEditIndex');
+    const nameInput = document.getElementById('fieldName');
+    const skuInput = document.getElementById('fieldSku');
+    const catInput = document.getElementById('fieldCategory');
+    const priceInput = document.getElementById('fieldPrice');
+    const stockInput = document.getElementById('fieldStock');
+    const statusInput = document.getElementById('fieldStatus');
+
+    if (!backdrop) return;
+
+    idxInput.value = String(editIndex);
+
+    if (editIndex >= 0 && PRODUCTS[editIndex]) {
+      const p = PRODUCTS[editIndex];
+      titleEl.textContent = 'Edit product';
+      nameInput.value = p.name;
+      skuInput.value = p.sku;
+      catInput.value = p.category;
+      priceInput.value = p.price;
+      stockInput.value = p.stock;
+      statusInput.value = p.status;
+    } else {
+      titleEl.textContent = 'Add product';
+      document.getElementById('productForm').reset();
+    }
+
+    backdrop.classList.add('is-open');
+  }
+
+  function closeModal() {
+    const backdrop = document.getElementById('productModalBackdrop');
+    if (backdrop) backdrop.classList.remove('is-open');
+  }
+
+  function initEvents() {
+    const sidebar = document.getElementById('adminSidebar');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    if (mobileMenuBtn && sidebar) {
+      mobileMenuBtn.addEventListener('click', () => sidebar.classList.toggle('is-open'));
+    }
+
+    document.querySelectorAll('#productTabs .tab-btn').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#productTabs .tab-btn').forEach((t) => t.classList.remove('is-active'));
+        tab.classList.add('is-active');
+        activeTab = tab.dataset.tab;
+        currentPage = 1;
+        renderTable();
+      });
+    });
+
+    const searchInput = document.getElementById('productSearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim();
+        currentPage = 1;
+        renderTable();
+      });
+    }
+
+    const catSelect = document.getElementById('categoryFilter');
+    if (catSelect) {
+      catSelect.addEventListener('change', (e) => {
+        categoryFilter = e.target.value;
+        currentPage = 1;
+        renderTable();
+      });
+    }
+
+    const statusSelect = document.getElementById('statusFilter');
+    if (statusSelect) {
+      statusSelect.addEventListener('change', (e) => {
+        statusFilter = e.target.value;
+        currentPage = 1;
+        renderTable();
+      });
+    }
+
+    const selectAll = document.getElementById('selectAllCheckbox');
+    if (selectAll) {
+      selectAll.addEventListener('change', (e) => {
+        document.querySelectorAll('.row-checkbox').forEach((cb) => {
+          cb.checked = e.target.checked;
+        });
+      });
+    }
+
+    const addBtn = document.getElementById('addProductBtn');
+    if (addBtn) addBtn.addEventListener('click', () => openModal(-1));
+
+    const closeBtn = document.getElementById('closeModalBtn');
+    const cancelBtn = document.getElementById('cancelModalBtn');
+    const backdrop = document.getElementById('productModalBackdrop');
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+    if (backdrop) {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal();
+      });
+    }
+
+    const form = document.getElementById('productForm');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editIdx = Number(document.getElementById('productEditIndex').value);
+        const item = {
+          name: document.getElementById('fieldName').value.trim(),
+          sku: document.getElementById('fieldSku').value.trim(),
+          category: document.getElementById('fieldCategory').value,
+          price: Number(document.getElementById('fieldPrice').value),
+          stock: Number(document.getElementById('fieldStock').value),
+          status: document.getElementById('fieldStatus').value,
+          img: editIdx >= 0 ? PRODUCTS[editIdx].img : FALLBACK_SVG
+        };
+
+        if (editIdx >= 0) {
+          PRODUCTS[editIdx] = item;
+          showToast(`Updated ${item.name}`);
+        } else {
+          PRODUCTS.unshift(item);
+          showToast(`Added ${item.name}`);
+        }
+
+        closeModal();
+        renderTable();
+      });
+    }
+
+    const csvInput = document.getElementById('csvImportInput');
+    if (csvInput) {
+      csvInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          showToast(`Imported ${file.name}`);
+          e.target.value = '';
+        }
+      });
+    }
+
+    const notifBtn = document.getElementById('notificationBtn');
+    if (notifBtn) {
+      notifBtn.addEventListener('click', () => showToast('3 products are running low on stock'));
+    }
+
+    document.querySelectorAll('[data-placeholder-nav]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast(`${el.dataset.placeholderNav} page is coming soon`);
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initEvents();
+    renderTable();
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  });
+})();
