@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products · TECHZONE Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../Css/admin-common.css" />
+  <link rel="stylesheet" href="../Css/admin-products.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="admin-overview.html" class="brand">
+        <span class="brand-mark"><i data-lucide="zap"></i></span>
+        <span class="brand-name">TECHZONE</span>
+      </a>
+
+      <nav class="workspace-nav" aria-label="Workspace navigation">
+        <span class="sidebar-section-label">Workspace</span>
+        <a href="admin-overview.html" class="nav-item">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </a>
+        <a href="admin-products.html" class="nav-item is-active">
+          <i data-lucide="package"></i>
+          <span>Products</span>
+        </a>
+        <a href="#orders" class="nav-item" data-placeholder-nav="Orders">
+          <i data-lucide="shopping-bag"></i>
+          <span>Orders</span>
+        </a>
+        <a href="#customers" class="nav-item" data-placeholder-nav="Customers">
+          <i data-lucide="users"></i>
+          <span>Customers</span>
+        </a>
+      </nav>
+
+      <div class="store-links">
+        <span class="sidebar-section-label">Store</span>
+        <a href="../index.html" class="store-link-item">
+          <i data-lucide="arrow-up-right"></i>
+          <span>View storefront</span>
+        </a>
+        <a href="#settings" class="store-link-item" data-placeholder-nav="Settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </div>
+
+      <div class="store-status-card">
+        <span class="status-badge success">Store is live</span>
+        <p class="store-status-sub">All systems operational</p>
+      </div>
+    </aside>
+
+    <!-- Admin Workspace -->
+    <div class="admin-workspace">
+      <header class="admin-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="breadcrumb">Workspace / <strong>Products</strong></div>
+        </div>
+        <div class="header-right">
+          <button class="icon-btn" id="notificationBtn" aria-label="Notifications">
+            <i data-lucide="bell"></i>
+          </button>
+          <div class="admin-profile">
+            <span class="admin-avatar">AL</span>
+            <span class="admin-user-name">Alex Lee</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="management-content">
+        <!-- Management Introduction -->
+        <section class="management-intro">
+          <div class="intro-text">
+            <h1 class="page-title">Products</h1>
+            <p class="page-subtitle">A thoughtfully curated catalog. Keep every detail up to date.</p>
+          </div>
+          <button class="btn btn-primary" id="addProductBtn" type="button">
+            <i data-lucide="plus"></i>
+            <span>Add product</span>
+          </button>
+        </section>
+
+        <!-- Inventory Metrics -->
+        <section class="metrics-grid cols-3" aria-label="Inventory metrics">
+          <article class="metric-card">
+            <div class="metric-label-row">
+              <span class="metric-label">Total products</span>
+              <i data-lucide="package"></i>
+            </div>
+            <div class="metric-value" id="metricTotal">78</div>
+            <div class="metric-delta">6 added this month</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-label-row">
+              <span class="metric-label">Published</span>
+              <i data-lucide="circle-check"></i>
+            </div>
+            <div class="metric-value" id="metricPublished">72</div>
+            <div class="metric-delta">92% of your catalog</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-label-row">
+              <span class="metric-label">Low stock</span>
+              <i data-lucide="triangle-alert"></i>
+            </div>
+            <div class="metric-value" id="metricLowStock">3</div>
+            <div class="metric-delta is-warning">Review inventory</div>
+          </article>
+        </section>
+
+        <!-- Product Inventory -->
+        <section class="surface-card">
+          <div class="product-tabs" id="productTabs" role="tablist">
+            <button class="tab-btn is-active" data-tab="all" type="button">All products (78)</button>
+            <button class="tab-btn" data-tab="published" type="button">Published (72)</button>
+            <button class="tab-btn" data-tab="draft" type="button">Drafts (6)</button>
+            <button class="tab-btn" data-tab="low_stock" type="button">Low stock (3)</button>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input
+                type="text"
+                id="productSearchInput"
+                placeholder="Search name, brand or SKU..."
+                aria-label="Search products"
+              />
+            </div>
+
+            <div class="toolbar-filters">
+              <select class="control-pill" id="categoryFilter" aria-label="Filter by category">
+                <option value="All">Category: All</option>
+                <option value="Laptop">Category: Laptop</option>
+                <option value="Smartphone">Category: Smartphone</option>
+              </select>
+
+              <select class="control-pill" id="statusFilter" aria-label="Filter by status">
+                <option value="All">Status: All</option>
+                <option value="Published">Status: Published</option>
+                <option value="Draft">Status: Draft</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">
+                    <input type="checkbox" class="checkbox-input" id="selectAllCheckbox" aria-label="Select all products" />
+                  </th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Inventory</th>
+                  <th>Status</th>
+                  <th style="width: 80px;"></th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination">
+            <span class="pagination-summary" id="paginationSummary">Showing 1–7 of 78 products</span>
+            <div class="page-controls" id="pageControls"></div>
+          </div>
+        </section>
+
+        <!-- Inventory Guidance -->
+        <section class="guidance-banner">
+          <div class="guidance-left">
+            <span class="guidance-icon"><i data-lucide="refresh-cw"></i></span>
+            <div>
+              <div class="guidance-title">Your catalog is in sync.</div>
+              <div class="guidance-desc">Last updated today at 10:24 AM. Stock changes are reflected across your storefront.</div>
+            </div>
+          </div>
+          <label class="btn btn-outline" for="csvImportInput">
+            <i data-lucide="upload"></i>
+            <span>Import CSV</span>
+            <input type="file" id="csvImportInput" accept=".csv" hidden />
+          </label>
+        </section>
+      </main>
+
+      <footer class="admin-footer">
+        <span>TECHZONE Admin · Illustrative store data · USD</span>
+        <a href="#help" data-placeholder-nav="Help center">Help center ↗</a>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Add / Edit Product Modal -->
+  <div class="modal-backdrop" id="productModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Add product</h2>
+        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="productForm" class="form-grid">
+        <input type="hidden" id="productEditIndex" value="-1" />
+        <div class="form-field full">
+          <label for="fieldName">Product name</label>
+          <input type="text" id="fieldName" required placeholder="e.g. MacBook Pro 14&quot;" />
+        </div>
+        <div class="form-field">
+          <label for="fieldSku">SKU</label>
+          <input type="text" id="fieldSku" required placeholder="e.g. TZ-MBP-14" />
+        </div>
+        <div class="form-field">
+          <label for="fieldCategory">Category</label>
+          <select id="fieldCategory">
+            <option value="Laptop">Laptop</option>
+            <option value="Smartphone">Smartphone</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="fieldPrice">Price (USD)</label>
+          <input type="number" id="fieldPrice" step="0.01" min="0" required placeholder="1299.00" />
+        </div>
+        <div class="form-field">
+          <label for="fieldStock">Inventory</label>
+          <input type="number" id="fieldStock" min="0" required placeholder="25" />
+        </div>
+        <div class="form-field full">
+          <label for="fieldStatus">Status</label>
+          <select id="fieldStatus">
+            <option value="Published">Published</option>
+            <option value="Draft">Draft</option>
+          </select>
+        </div>
+        <div class="modal-actions form-field full">
+          <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="../Js/Pages/admin-products.js" defer></script>
+</body>
+</html>
