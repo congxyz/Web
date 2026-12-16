@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khách hàng · CTTSHOP Quản trị</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../Css/admin-common.css" />
+  <link rel="stylesheet" href="../Css/admin-customers.css" />
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Thanh điều hướng quản trị -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="admin-overview.html" class="brand">
+        <span class="brand-mark"><i data-lucide="zap"></i></span>
+        <span class="brand-name">CTTSHOP</span>
+      </a>
+
+      <nav class="workspace-nav" aria-label="Điều hướng quản trị">
+        <span class="sidebar-section-label">Quản trị</span>
+        <a href="admin-overview.html" class="nav-item">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Tổng quan</span>
+        </a>
+        <a href="admin-products.html" class="nav-item">
+          <i data-lucide="package"></i>
+          <span>Sản phẩm</span>
+        </a>
+        <a href="#orders" class="nav-item" data-placeholder-nav="Đơn hàng">
+          <i data-lucide="shopping-bag"></i>
+          <span>Đơn hàng</span>
+        </a>
+        <a href="admin-customers.html" class="nav-item is-active" aria-current="page">
+          <i data-lucide="users"></i>
+          <span>Khách hàng</span>
+        </a>
+      </nav>
+
+      <div class="store-links">
+        <span class="sidebar-section-label">Cửa hàng</span>
+        <a href="../index.html" class="store-link-item">
+          <i data-lucide="arrow-up-right"></i>
+          <span>Xem cửa hàng</span>
+        </a>
+        <a href="#settings" class="store-link-item" data-placeholder-nav="Cài đặt">
+          <i data-lucide="settings"></i>
+          <span>Cài đặt</span>
+        </a>
+      </div>
+
+      <div class="store-status-card">
+        <span class="status-badge success">Đang hoạt động</span>
+        <p class="store-status-sub">Mọi hệ thống ổn định</p>
+      </div>
+    </aside>
+
+    <!-- Khu vực làm việc chính -->
+    <div class="admin-workspace">
+      <header class="admin-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Mở menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="breadcrumb">Quản trị / <strong>Khách hàng</strong></div>
+        </div>
+        <div class="header-right">
+          <button class="icon-btn" id="notificationBtn" type="button" aria-label="Thông báo">
+            <i data-lucide="bell"></i>
+          </button>
+          <div class="admin-profile">
+            <span class="admin-avatar">MT</span>
+            <span class="admin-user-name">Minh Trung</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="management-content">
+        <!-- Giới thiệu trang -->
+        <section class="management-intro">
+          <div class="intro-text">
+            <h1 class="page-title">Khách hàng</h1>
+            <p class="page-subtitle">Những người đứng sau mỗi đơn hàng. Theo dõi mức độ gắn bó và chăm sóc khách hàng tận tâm.</p>
+          </div>
+          <button class="btn btn-outline" id="exportCustomersBtn" type="button">
+            <i data-lucide="download"></i>
+            <span>Xuất danh sách</span>
+          </button>
+        </section>
+
+        <!-- Chỉ số khách hàng -->
+        <section class="metrics-grid cols-4" aria-label="Chỉ số khách hàng">
+          <article class="metric-card">
+            <div class="metric-label-row">
+              <span class="metric-label">Tổng khách hàng</span>
+              <i data-lucide="users"></i>
+            </div>
+            <div class="metric-value" id="metricTotalCustomers">1.842</div>
+            <div class="metric-delta">↗ 6,4% so với tháng trước</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-label-row">
+              <span class="metric-label">Khách mới tháng này</span>
+              <i data-lucide="user-plus"></i>
+            </div>
+            <div class="metric-value" id="metricNewCustomers">118</div>
+            <div class="metric-delta">↗ 14,2% so với tháng trước</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-label-row">
+              <span class="metric-label">Tỷ lệ quay lại</span>
+              <i data-lucide="repeat-2"></i>
+            </div>
+            <div class="metric-value" id="metricReturningRate">42,6%</div>
+            <div class="metric-delta">↗ 3,2 điểm % so với tháng trước</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-label-row">
+              <span class="metric-label">Giá trị trọn đời TB</span>
+              <i data-lucide="wallet"></i>
+            </div>
+            <div class="metric-value" id="metricAvgLtv" title="32.450.000₫">32,4 tr₫</div>
+            <div class="metric-delta">↗ 5,4% so với tháng trước</div>
+          </article>
+        </section>
+
+        <!-- Danh bạ khách hàng -->
+        <section class="surface-card customer-directory" id="customerDirectory">
+          <div class="customer-segments" id="customerSegments" role="tablist" aria-label="Phân khúc khách hàng">
+            <button class="segment-tab is-active" data-segment="All" role="tab" aria-selected="true" type="button">
+              Tất cả khách hàng (1.842)
+            </button>
+            <button class="segment-tab" data-segment="VIP" role="tab" aria-selected="false" type="button">
+              VIP (184)
+            </button>
+            <button class="segment-tab" data-segment="Returning" role="tab" aria-selected="false" type="button">
+              Thân thiết (742)
+            </button>
+            <button class="segment-tab" data-segment="New" role="tab" aria-selected="false" type="button">
+              Khách mới (118)
+            </button>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input
+                type="text"
+                id="customerSearchInput"
+                placeholder="Tìm theo tên, email, khu vực hoặc sản phẩm..."
+                aria-label="Tìm kiếm khách hàng"
+              />
+            </div>
+
+            <div class="toolbar-filters">
+              <div class="select-pill">
+                <i data-lucide="chevron-down"></i>
+                <select id="segmentFilter" aria-label="Lọc theo phân khúc">
+                  <option value="All">Phân khúc: Tất cả</option>
+                  <option value="VIP">Phân khúc: VIP</option>
+                  <option value="Returning">Phân khúc: Thân thiết</option>
+                  <option value="New">Phân khúc: Mới</option>
+                </select>
+              </div>
+
+              <div class="select-pill">
+                <i data-lucide="chevron-down"></i>
+                <select id="sortFilter" aria-label="Sắp xếp khách hàng">
+                  <option value="recent">Sắp xếp: Mới đặt gần đây</option>
+                  <option value="spent_desc">Sắp xếp: Chi tiêu cao nhất</option>
+                  <option value="orders_desc">Sắp xếp: Nhiều đơn nhất</option>
+                  <option value="name_asc">Sắp xếp: Tên (A–Z)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table customers-table">
+              <thead>
+                <tr>
+                  <th class="col-check">
+                    <input type="checkbox" class="checkbox-input" id="selectAllCheckbox" aria-label="Chọn tất cả khách hàng" />
+                  </th>
+                  <th class="col-customer">Khách hàng</th>
+                  <th class="col-location">Khu vực</th>
+                  <th class="col-orders">Đơn hàng</th>
+                  <th class="col-spent">Tổng chi tiêu</th>
+                  <th class="col-segment">Phân khúc</th>
+                  <th class="col-last-order">Đơn gần nhất</th>
+                  <th class="col-action" aria-label="Thao tác"></th>
+                </tr>
+              </thead>
+              <tbody id="customersTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-pagination">
+            <span class="pagination-summary" id="paginationSummary">Hiển thị 1–7 trong tổng số 21 khách hàng</span>
+            <div class="page-controls" id="pageControls"></div>
+          </div>
+        </section>
+
+        <!-- Banner phân tích giữ chân khách hàng -->
+        <section class="guidance-banner customer-insight-banner">
+          <div class="guidance-left">
+            <span class="guidance-icon insight-icon"><i data-lucide="heart-handshake"></i></span>
+            <div class="insight-copy">
+              <div class="guidance-title">Khách hàng thân thiết đóng góp 64% doanh thu cửa hàng.</div>
+              <div class="guidance-desc">742 khách thân thiết và 184 thành viên VIP quay lại đặt hàng trung bình mỗi 48 ngày.</div>
+            </div>
+          </div>
+          <button class="btn btn-outline" id="viewReturningBtn" type="button">
+            <span>Xem khách thân thiết</span>
+          </button>
+        </section>
+      </main>
+
+      <footer class="admin-footer">
+        <span>CTTSHOP Quản trị · Dữ liệu cửa hàng minh họa · VNĐ</span>
+        <a href="#help" data-placeholder-nav="Trung tâm hỗ trợ">Trung tâm hỗ trợ ↗</a>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal chi tiết khách hàng -->
+  <div class="modal-backdrop" id="customerModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-customer-head">
+          <span class="customer-initials modal-avatar" id="modalInitials">MA</span>
+          <div>
+            <h2 class="modal-title" id="customerModalTitle">Nguyễn Minh Anh</h2>
+            <p class="modal-subtitle" id="modalEmail">minhanh@gmail.com</p>
+          </div>
+        </div>
+        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Đóng hộp thoại">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="customer-summary-grid">
+        <div class="summary-stat">
+          <span class="summary-stat-label">Đơn hàng</span>
+          <strong class="summary-stat-value" id="modalOrders">4</strong>
+        </div>
+        <div class="summary-stat">
+          <span class="summary-stat-label">Tổng chi tiêu</span>
+          <strong class="summary-stat-value" id="modalSpent">112.960.000₫</strong>
+        </div>
+        <div class="summary-stat">
+          <span class="summary-stat-label">Đơn gần nhất</span>
+          <strong class="summary-stat-value" id="modalLastOrder">12/12/2026</strong>
+        </div>
+      </div>
+
+      <form id="customerDetailForm" class="form-grid">
+        <input type="hidden" id="customerEditId" value="" />
+        <div class="form-field">
+          <label for="fieldLocation">Khu vực</label>
+          <input type="text" id="fieldLocation" required />
+        </div>
+        <div class="form-field">
+          <label for="fieldSegment">Phân khúc</label>
+          <select id="fieldSegment">
+            <option value="VIP">VIP</option>
+            <option value="Returning">Thân thiết</option>
+            <option value="New">Mới</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label for="fieldRecentItem">Đơn hàng gần nhất</label>
+          <input type="text" id="fieldRecentItem" readonly />
+        </div>
+        <div class="form-field full">
+          <label for="fieldNotes">Ghi chú khách hàng</label>
+          <textarea id="fieldNotes" rows="3" placeholder="Thêm ghi chú nội bộ về nhu cầu, sở thích hoặc lịch sử hỗ trợ..."></textarea>
+        </div>
+        <div class="modal-actions form-field full">
+          <button type="button" class="btn btn-outline" id="copyEmailBtn">
+            <i data-lucide="copy"></i>
+            <span>Sao chép email</span>
+          </button>
+          <div class="modal-actions-right">
+            <button type="button" class="btn btn-outline" id="cancelModalBtn">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="../Js/Pages/admin-customers.js" defer></script>
+</body>
+</html>
