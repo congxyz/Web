@@ -63,7 +63,7 @@
       category: 'Laptop',
       price: 37990000,
       stock: 12,
-      status: 'Published',
+      status: 'Đang bán',
       img: FALLBACK_SVG
     },
     {
