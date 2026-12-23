@@ -1,7 +1,7 @@
 /* CTTSHOP – Trang Thanh toán (Giai đoạn 2):
  * - Đọc giỏ hàng & gửi đơn hàng trực tiếp lên Backend API (POST /api/orders) để lưu vào PostgreSQL và trừ tồn kho phiên bản
  */
-import { createOrder } from '../../Service/OrderService.js';
+import { createOrder, getQrSandboxConfig } from '../../Service/OrderService.js';
 import { getStoredUser } from '../../Service/UserService.js';
 
 (() => {
@@ -9,8 +9,20 @@ import { getStoredUser } from '../../Service/UserService.js';
 
   const EXPRESS_FEE = 50000;
   let selectedDelivery = 'standard';
-  let selectedPayment = 'card';
-  let selectedCardSubMethod = 'visa'; // 'visa' | 'paypal'
+  let selectedPayment = 'qr'; // 'qr' | 'cod'
+
+  // Cấu hình QR Sandbox (tự tải từ Backend /api/orders/qr-sandbox-config)
+  let qrConfig = {
+    bankId: 'MB',
+    accountNo: '0123456789',
+    accountName: 'CTTSHOP SANDBOX',
+    template: 'compact2'
+  };
+  const qrTransferContent = `CTTSHOP QR${String(Date.now()).slice(-6)}`;
+  let qrPaid = false;
+  let qrPaidAmount = 0;
+  let qrTransactionRef = '';
+  let currentGrandTotal = 0;
 
   // API v2 (Provinces Open API): dữ liệu 34 Tỉnh/Thành sau sáp nhập 2025
   const LOCATION_API_V2 = 'https://provinces.open-api.vn/api/v2';
@@ -243,6 +255,9 @@ import { getStoredUser } from '../../Service/UserService.js';
 
     const totalEl = $('checkoutTotal');
     if (totalEl) totalEl.textContent = money(grandTotal);
+
+    currentGrandTotal = grandTotal;
+    updateQrSandboxUI(grandTotal);
 
     const placeBtn = $('placeOrderBtn');
     const placeLabel = $('placeOrderLabel');
@@ -479,14 +494,83 @@ import { getStoredUser } from '../../Service/UserService.js';
     });
   }
 
-  // ---------- Chuyển phương thức thanh toán ----------
+  // ---------- Mã QR Sandbox (quét vào hiện đúng giá tiền cần thanh toán) ----------
+  function buildVietQrUrl(amount) {
+    const safeAmount = Math.max(0, Math.round(Number(amount) || 0));
+    const bankId = encodeURIComponent(qrConfig.bankId || 'MB');
+    const accNo = encodeURIComponent(qrConfig.accountNo || '0123456789');
+    const tpl = encodeURIComponent(qrConfig.template || 'compact2');
+    const addInfo = encodeURIComponent(qrTransferContent);
+    const accName = encodeURIComponent(qrConfig.accountName || 'CTTSHOP SANDBOX');
+    return `https://img.vietqr.io/image/${bankId}-${accNo}-${tpl}.png?amount=${safeAmount}&addInfo=${addInfo}&accountName=${accName}`;
+  }
+
+  function updateQrSandboxUI(grandTotal) {
+    if (qrPaid && grandTotal !== qrPaidAmount) {
+      qrPaid = false;
+      qrPaidAmount = 0;
+      qrTransactionRef = '';
+    }
+
+    const qrUrl = buildVietQrUrl(grandTotal);
+    const qrImg = $('qrSandboxImg');
+    if (qrImg && qrImg.src !== qrUrl) {
+      qrImg.src = qrUrl;
+    }
+
+    const qrAmountEl = $('qrAmountText');
+    if (qrAmountEl) qrAmountEl.textContent = money(grandTotal);
+
+    const qrBankEl = $('qrBankInfo');
+    if (qrBankEl) qrBankEl.textContent = `${qrConfig.bankId} · ${qrConfig.accountNo}`;
+
+    const qrAccEl = $('qrAccountName');
+    if (qrAccEl) qrAccEl.textContent = qrConfig.accountName;
+
+    const qrContentEl = $('qrTransferContent');
+    if (qrContentEl) qrContentEl.textContent = qrTransferContent;
+
+    const statusBadge = $('qrStatusBadge');
+    const confirmBtn = $('confirmQrBtn');
+    const confirmLabel = $('confirmQrBtnLabel');
+
+    if (statusBadge) {
+      statusBadge.textContent = qrPaid ? 'Đã thanh toán (Sandbox)' : 'Chưa thanh toán';
+      statusBadge.classList.toggle('is-paid', qrPaid);
+      statusBadge.classList.toggle('is-pending', !qrPaid);
+    }
+
+    if (confirmBtn) {
+      confirmBtn.classList.toggle('is-paid', qrPaid);
+      confirmBtn.disabled = grandTotal <= 0;
+    }
+    if (confirmLabel) {
+      confirmLabel.textContent = qrPaid
+        ? `Đã xác nhận thanh toán ${money(grandTotal)}`
+        : 'Xác nhận đã thanh toán QR (Sandbox)';
+    }
+  }
+
+  async function loadQrConfig() {
+    try {
+      const cfg = await getQrSandboxConfig();
+      if (cfg && cfg.bankId && cfg.accountNo) {
+        qrConfig = { ...qrConfig, ...cfg };
+        updateQrSandboxUI(currentGrandTotal);
+      }
+    } catch {
+      // Dùng cấu hình sandbox mặc định nếu chưa tải được
+    }
+  }
+
+  // ---------- Chuyển phương thức thanh toán (Chỉ 2 phương thức: QR & Thanh toán trực tiếp) ----------
   function bindPaymentTabs() {
     const tabs = document.querySelectorAll('.payment-tab');
     const panels = document.querySelectorAll('.payment-panel');
 
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-        selectedPayment = tab.getAttribute('data-payment');
+        selectedPayment = tab.getAttribute('data-payment') === 'cod' ? 'cod' : 'qr';
 
         tabs.forEach((t) => {
           const active = t === tab;
@@ -498,55 +582,22 @@ import { getStoredUser } from '../../Service/UserService.js';
           panel.hidden = panel.getAttribute('data-panel') !== selectedPayment;
         });
 
-        clearPaymentErrors();
+        if (selectedPayment === 'qr') {
+          updateQrSandboxUI(currentGrandTotal);
+        }
         if (window.lucide) lucide.createIcons();
       });
     });
 
-    // 2 phần nhỏ trong Mastercard / Quốc tế: Visa & PayPal
-    const subRadios = document.querySelectorAll('input[name="cardSubMethod"]');
-    const subPanels = document.querySelectorAll('.sub-payment-panel');
-
-    subRadios.forEach((radio) => {
-      radio.addEventListener('change', () => {
-        selectedCardSubMethod = radio.value;
-
-        document.querySelectorAll('.sub-payment-option').forEach((opt) => {
-          opt.classList.toggle('selected', opt.getAttribute('data-subpayment') === selectedCardSubMethod);
-        });
-
-        subPanels.forEach((panel) => {
-          panel.hidden = panel.getAttribute('data-subpanel') !== selectedCardSubMethod;
-        });
-
-        clearPaymentErrors();
+    const confirmQrBtn = $('confirmQrBtn');
+    if (confirmQrBtn) {
+      confirmQrBtn.addEventListener('click', () => {
+        if (currentGrandTotal <= 0) return;
+        qrPaid = true;
+        qrPaidAmount = currentGrandTotal;
+        qrTransactionRef = `QR-SBX-${String(Date.now()).slice(-6)}`;
+        updateQrSandboxUI(currentGrandTotal);
         if (window.lucide) lucide.createIcons();
-      });
-    });
-  }
-
-  // ---------- Tự định dạng số thẻ & ngày hết hạn ----------
-  function bindCardFormatting() {
-    const cardNumber = $('cardNumber');
-    if (cardNumber) {
-      cardNumber.addEventListener('input', () => {
-        const digits = cardNumber.value.replace(/\D/g, '').slice(0, 16);
-        cardNumber.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
-      });
-    }
-
-    const cardExpiry = $('cardExpiry');
-    if (cardExpiry) {
-      cardExpiry.addEventListener('input', () => {
-        const digits = cardExpiry.value.replace(/\D/g, '').slice(0, 4);
-        cardExpiry.value = digits.length >= 3 ? `${digits.slice(0, 2)} / ${digits.slice(2)}` : digits;
-      });
-    }
-
-    const cardCvv = $('cardCvv');
-    if (cardCvv) {
-      cardCvv.addEventListener('input', () => {
-        cardCvv.value = cardCvv.value.replace(/\D/g, '').slice(0, 4);
       });
     }
   }
@@ -560,11 +611,6 @@ import { getStoredUser } from '../../Service/UserService.js';
       const field = input.closest('.field');
       if (field) field.classList.toggle('has-error', Boolean(msg));
     }
-  }
-
-  function clearPaymentErrors() {
-    ['cardName', 'cardNumber', 'cardExpiry', 'cardCvv', 'paypalEmail', 'bankName', 'bankAccount', 'bankOwner']
-      .forEach((id) => setFieldError(id, ''));
   }
 
   function validateForm() {
@@ -611,48 +657,6 @@ import { getStoredUser } from '../../Service/UserService.js';
       pass('phone');
     }
 
-    // 04 Thanh toán theo tab đang chọn
-    clearPaymentErrors();
-    if (selectedPayment === 'card') {
-      if (selectedCardSubMethod === 'visa') {
-        if (!($('cardName').value || '').trim()) {
-          fail('cardName', 'Vui lòng nhập tên in trên thẻ.');
-        }
-        const cardDigits = ($('cardNumber').value || '').replace(/\D/g, '');
-        if (cardDigits.length < 13 || cardDigits.length > 16) {
-          fail('cardNumber', 'Số thẻ không hợp lệ (cần 13–16 chữ số).');
-        }
-        const exp = ($('cardExpiry').value || '').replace(/\s/g, '');
-        const expMatch = /^(\d{2})\/(\d{2})$/.exec(exp);
-        const expMonth = expMatch ? parseInt(expMatch[1], 10) : 0;
-        if (!expMatch || expMonth < 1 || expMonth > 12) {
-          fail('cardExpiry', 'Nhập ngày hết hạn theo định dạng MM / YY.');
-        }
-        const cvv = ($('cardCvv').value || '').trim();
-        if (!/^\d{3,4}$/.test(cvv)) {
-          fail('cardCvv', 'Mã CVV gồm 3 hoặc 4 chữ số.');
-        }
-      } else if (selectedCardSubMethod === 'paypal') {
-        const ppEmail = ($('paypalEmail').value || '').trim();
-        if (!ppEmail) {
-          fail('paypalEmail', 'Vui lòng nhập email tài khoản PayPal.');
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ppEmail)) {
-          fail('paypalEmail', 'Email PayPal chưa đúng định dạng.');
-        }
-      }
-    } else if (selectedPayment === 'bank') {
-      if (!$('bankName').value) {
-        fail('bankName', 'Vui lòng chọn ngân hàng liên kết.');
-      }
-      const acc = ($('bankAccount').value || '').replace(/\D/g, '');
-      if (acc.length < 6) {
-        fail('bankAccount', 'Vui lòng nhập số tài khoản hợp lệ.');
-      }
-      if (!($('bankOwner').value || '').trim()) {
-        fail('bankOwner', 'Vui lòng nhập tên chủ tài khoản.');
-      }
-    }
-
     if (firstInvalid) {
       firstInvalid.focus();
       firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -683,31 +687,119 @@ import { getStoredUser } from '../../Service/UserService.js';
         ? 'Giao hàng hỏa tốc (50.000₫)'
         : 'Giao hàng tiêu chuẩn (Miễn phí)';
 
-    let paymentText = '';
-    if (order.payment === 'card') {
-      paymentText =
-        order.cardSubMethod === 'paypal'
-          ? `Ví PayPal (${order.paypalEmail})`
-          : 'Thẻ Visa / Mastercard';
-    } else if (order.payment === 'bank') {
-      paymentText = `Tài khoản ngân hàng (${order.bankName})`;
-    } else {
-      paymentText = 'Thanh toán khi nhận hàng (COD)';
-    }
+    const paymentText =
+      order.payment === 'qr'
+        ? 'Thanh toán QR (Sandbox)'
+        : 'Thanh toán trực tiếp (COD)';
+
+    const paymentStatusText =
+      order.paymentStatus === 'paid'
+        ? 'Đã thanh toán'
+        : order.paymentStatus === 'refunded'
+          ? 'Đã hoàn tiền'
+          : 'Chờ thanh toán';
 
     $('confirmDetails').innerHTML = `
       <div class="confirm-box"><span>Người nhận</span><strong>${esc(order.fullName)} · ${esc(order.phone)}</strong></div>
       <div class="confirm-box"><span>Địa chỉ giao hàng</span><strong>${esc(order.fullAddress)}</strong></div>
       <div class="confirm-box"><span>Phương thức giao hàng</span><strong>${esc(deliveryText)}</strong></div>
       <div class="confirm-box"><span>Phương thức thanh toán</span><strong>${esc(paymentText)}</strong></div>
-      <div class="confirm-box"><span>Số lượng sản phẩm</span><strong>${order.totalQty} sản phẩm</strong></div>
-      <div class="confirm-box"><span>Tổng thanh toán</span><strong>${money(order.total)}</strong></div>`;
+      <div class="confirm-box"><span>Trạng thái thanh toán</span><strong>${esc(paymentStatusText)}</strong></div>
+      <div class="confirm-box"><span>Tổng thanh toán (${order.totalQty} SP)</span><strong>${money(order.total)}</strong></div>`;
 
     $('checkoutLayout').hidden = true;
     $('orderSuccess').hidden = false;
 
     if (window.lucide) lucide.createIcons();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openQrModal() {
+    const modal = $('qrConfirmModal');
+    if (!modal) return;
+    const img = $('qrModalImg');
+    if (img) img.src = buildVietQrUrl(currentGrandTotal);
+    const amt = $('qrModalAmount');
+    if (amt) amt.textContent = money(currentGrandTotal);
+    const content = $('qrModalContent');
+    if (content) content.textContent = qrTransferContent;
+    modal.hidden = false;
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function closeQrModal() {
+    const modal = $('qrConfirmModal');
+    if (modal) modal.hidden = true;
+  }
+
+  async function submitOrderToBackend(isQrPaid) {
+    const cart = getCart();
+    if (cart.length === 0) return;
+
+    const addressParts = [
+      $('address').value.trim(),
+      getSelectedLabel('ward'),
+      getSelectedLabel('city')
+    ].filter(Boolean);
+
+    const placeBtn = $('placeOrderBtn');
+    const placeLabel = $('placeOrderLabel');
+    const oldLabelText = placeLabel ? placeLabel.textContent : '';
+
+    const payload = {
+      email: $('email').value.trim(),
+      fullName: `${$('lastName').value.trim()} ${$('firstName').value.trim()}`.trim(),
+      phone: $('phone').value.trim(),
+      fullAddress: addressParts.join(', '),
+      addressNote: $('addressNote').value.trim(),
+      delivery: selectedDelivery,
+      payment: selectedPayment,
+      qrPaid: selectedPayment === 'qr' && Boolean(isQrPaid),
+      qrTransferContent: selectedPayment === 'qr' ? qrTransferContent : '',
+      qrTransactionRef:
+        selectedPayment === 'qr' && isQrPaid
+          ? qrTransactionRef || `QR-SBX-${String(Date.now()).slice(-6)}`
+          : '',
+      items: cart.map((item) => ({
+        productId: item.productId || null,
+        variantId: item.variantId || null,
+        slug: item.slug || '',
+        name: item.name,
+        colorName: item.colorName || '',
+        variantLabel: item.variantLabel || '',
+        qty: Number(item.qty) || 1
+      }))
+    };
+
+    try {
+      closeQrModal();
+      if (placeBtn) placeBtn.disabled = true;
+      if (placeLabel) placeLabel.textContent = 'Đang xử lý đơn hàng...';
+
+      const created = await createOrder(payload);
+
+      const confirmOrder = {
+        code: created.code,
+        email: created.email,
+        fullName: created.customerName,
+        phone: created.phone,
+        fullAddress: created.address,
+        delivery: created.delivery,
+        payment: created.payment,
+        paymentStatus: created.paymentStatus,
+        totalQty: (created.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0),
+        total: created.total
+      };
+
+      saveCart([]);
+      localStorage.removeItem('lastOrder');
+      updateHeaderCartBadge(0);
+      showConfirmation(confirmOrder);
+    } catch (err) {
+      alert(err.message || 'Không thể đặt hàng. Vui lòng thử lại.');
+      if (placeBtn) placeBtn.disabled = false;
+      if (placeLabel) placeLabel.textContent = oldLabelText;
+    }
   }
 
   // ---------- Gắn sự kiện ----------
@@ -721,6 +813,22 @@ import { getStoredUser } from '../../Service/UserService.js';
       if (action === 'increase') changeQty(index, 1);
       else if (action === 'decrease') changeQty(index, -1);
       else if (action === 'remove') removeItem(index);
+    });
+
+    // Modal xác nhận QR Sandbox
+    $('qrModalClose')?.addEventListener('click', closeQrModal);
+    $('qrConfirmModal')?.addEventListener('click', (e) => {
+      if (e.target === $('qrConfirmModal')) closeQrModal();
+    });
+    $('qrModalPaidBtn')?.addEventListener('click', () => {
+      qrPaid = true;
+      qrPaidAmount = currentGrandTotal;
+      qrTransactionRef = `QR-SBX-${String(Date.now()).slice(-6)}`;
+      updateQrSandboxUI(currentGrandTotal);
+      submitOrderToBackend(true);
+    });
+    $('qrModalLaterBtn')?.addEventListener('click', () => {
+      submitOrderToBackend(false);
     });
 
     // Tự xóa thông báo lỗi khi người dùng nhập lại
@@ -742,68 +850,13 @@ import { getStoredUser } from '../../Service/UserService.js';
         }
         if (!validateForm()) return;
 
-        const addressParts = [
-          $('address').value.trim(),
-          getSelectedLabel('ward'),
-          getSelectedLabel('city')
-        ].filter(Boolean);
-
-        const placeBtn = $('placeOrderBtn');
-        const placeLabel = $('placeOrderLabel');
-        const oldLabelText = placeLabel ? placeLabel.textContent : '';
-
-        const payload = {
-          email: $('email').value.trim(),
-          fullName: `${$('lastName').value.trim()} ${$('firstName').value.trim()}`.trim(),
-          phone: $('phone').value.trim(),
-          fullAddress: addressParts.join(', '),
-          addressNote: $('addressNote').value.trim(),
-          delivery: selectedDelivery,
-          payment: selectedPayment,
-          cardSubMethod: selectedPayment === 'card' ? selectedCardSubMethod : '',
-          paypalEmail: $('paypalEmail') ? $('paypalEmail').value.trim() : '',
-          bankName: $('bankName') ? $('bankName').value : '',
-          items: cart.map((item) => ({
-            productId: item.productId || null,
-            variantId: item.variantId || null,
-            slug: item.slug || '',
-            name: item.name,
-            colorName: item.colorName || '',
-            variantLabel: item.variantLabel || '',
-            qty: Number(item.qty) || 1
-          }))
-        };
-
-        try {
-          if (placeBtn) placeBtn.disabled = true;
-          if (placeLabel) placeLabel.textContent = 'Đang xử lý đơn hàng...';
-
-          const created = await createOrder(payload);
-
-          const confirmOrder = {
-            code: created.code,
-            email: created.email,
-            fullName: created.customerName,
-            phone: created.phone,
-            fullAddress: created.address,
-            delivery: created.delivery,
-            payment: created.payment,
-            cardSubMethod: created.paymentDetails?.cardSubMethod || '',
-            paypalEmail: created.paymentDetails?.paypalEmail || '',
-            bankName: created.paymentDetails?.bankName || '',
-            totalQty: (created.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0),
-            total: created.total
-          };
-
-          saveCart([]);
-          localStorage.removeItem('lastOrder');
-          updateHeaderCartBadge(0);
-          showConfirmation(confirmOrder);
-        } catch (err) {
-          alert(err.message || 'Không thể đặt hàng. Vui lòng thử lại.');
-          if (placeBtn) placeBtn.disabled = false;
-          if (placeLabel) placeLabel.textContent = oldLabelText;
+        // Nếu chọn thanh toán QR nhưng chưa bấm xác nhận -> mở modal quét QR & xác nhận
+        if (selectedPayment === 'qr' && !qrPaid) {
+          openQrModal();
+          return;
         }
+
+        await submitOrderToBackend(selectedPayment === 'qr' && qrPaid);
       });
     }
   }
@@ -827,7 +880,7 @@ import { getStoredUser } from '../../Service/UserService.js';
   bindLocationSelectors();
   bindDeliveryOptions();
   bindPaymentTabs();
-  bindCardFormatting();
   bindEvents();
   renderOrderSidebar();
+  loadQrConfig();
 })();

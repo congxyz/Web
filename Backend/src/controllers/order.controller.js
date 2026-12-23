@@ -1,5 +1,32 @@
 const orderModel = require('../models/order.model');
+const env = require('../config/env');
 const { AppError, asyncHandler } = require('../middlewares/error.middleware');
+
+const getQrSandboxConfig = asyncHandler(async (_req, res) => {
+  res.json({
+    success: true,
+    data: {
+      provider: 'VietQR Sandbox',
+      bankId: env.qrSandbox.bankId,
+      accountNo: env.qrSandbox.accountNo,
+      accountName: env.qrSandbox.accountName,
+      template: env.qrSandbox.template
+    }
+  });
+});
+
+const confirmQrPayment = asyncHandler(async (req, res) => {
+  const { transactionRef } = req.body || {};
+  const updated = await orderModel.confirmQrPayment(req.params.idOrCode, { transactionRef });
+  if (!updated) {
+    throw new AppError('Không tìm thấy đơn hàng.', 404, 'ORDER_NOT_FOUND');
+  }
+  res.json({
+    success: true,
+    message: 'Đã xác nhận thanh toán QR (Sandbox) thành công.',
+    data: updated
+  });
+});
 
 const createOrder = asyncHandler(async (req, res) => {
   const order = await orderModel.createOrder(req.body, req.user || null);
@@ -176,6 +203,8 @@ const getOverviewStats = asyncHandler(async (_req, res) => {
 });
 
 module.exports = {
+  getQrSandboxConfig,
+  confirmQrPayment,
   createOrder,
   getMyOrders,
   listAllOrders,

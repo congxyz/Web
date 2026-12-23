@@ -1,4 +1,8 @@
-require('dotenv').config();
+const path = require('path');
+const dotenv = require('dotenv');
+
+const ENV_FILE_PATH = path.resolve(__dirname, '../../.env');
+dotenv.config({ path: ENV_FILE_PATH });
 
 const toInt = (value, fallback) => {
   const parsed = parseInt(value, 10);
@@ -32,5 +36,16 @@ module.exports = {
   bcrypt: {
     saltRounds: toInt(process.env.BCRYPT_SALT_ROUNDS, 10)
   },
-  corsOrigins: parseOrigins(process.env.CORS_ORIGINS)
+  corsOrigins: parseOrigins(process.env.CORS_ORIGINS),
+  envFilePath: ENV_FILE_PATH,
+  gemini: {
+    apiKey: (process.env.GEMINI_API_KEY || '').trim(),
+    model: (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim()
+  },
+  qrSandbox: {
+    bankId: (process.env.QR_BANK_ID || 'MB').trim(),
+    accountNo: (process.env.QR_ACCOUNT_NO || '0123456789').trim(),
+    accountName: (process.env.QR_ACCOUNT_NAME || 'CTTSHOP SANDBOX').trim(),
+    template: (process.env.QR_TEMPLATE || 'compact2').trim()
+  }
 };

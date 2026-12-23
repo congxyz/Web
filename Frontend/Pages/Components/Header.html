@@ -26,11 +26,16 @@
             <span class="brand-name">CTT</span>
         </div>
 
-        <div class="search-box">
+        <div class="search-box" id="headerSearchBox">
             <i data-lucide="search"></i>
             <input type="text" placeholder="Tìm kiếm sản phẩm điện thoại, laptop và nhiều hơn nữa..."
-                id="searchInput" />
-            <span class="search-shortcut">⌘ K</span>
+                id="searchInput" autocomplete="off" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="searchDropdown" />
+            <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Xóa từ khóa" hidden>
+                <i data-lucide="x"></i>
+            </button>
+            <span class="search-shortcut" id="searchShortcut">⌘ K</span>
+            <div class="search-dropdown" id="searchDropdown" role="listbox" hidden></div>
         </div>
 
         

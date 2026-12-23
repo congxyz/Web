@@ -390,7 +390,7 @@ import {
       `  <div class="modal-info-item"><span>Người nhận</span><strong>${esc(order.recipient)} · ${esc(order.phone)}</strong></div>` +
       `  <div class="modal-info-item"><span>Trạng thái</span><strong>${esc(meta.label)}</strong></div>` +
       `  <div class="modal-info-item"><span>Địa chỉ giao hàng</span><strong>${esc(order.address || 'Chưa cập nhật')}</strong></div>` +
-      `  <div class="modal-info-item"><span>Thanh toán &amp; Vận chuyển</span><strong>${esc(order.paymentLabel)} · ${esc(order.deliveryLabel)}</strong></div>` +
+      `  <div class="modal-info-item"><span>Thanh toán &amp; Vận chuyển</span><strong>${esc(order.paymentLabel)} (${order.paymentStatus === 'paid' ? 'Đã thanh toán' : order.paymentStatus === 'refunded' ? 'Đã hoàn tiền' : 'Chờ thanh toán'}) · ${esc(order.deliveryLabel)}</strong></div>` +
       '</div>' +
       `<div class="modal-items">${(order.items || []).map(orderProductHtml).join('')}</div>` +
       '<div class="modal-summary">' +

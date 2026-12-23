@@ -219,149 +219,69 @@
             <i data-lucide="lock" class="card-lock"></i>
           </div>
 
-          <div class="payment-tabs" role="tablist" aria-label="Chọn phương thức thanh toán">
-            <button type="button" class="payment-tab active" data-payment="card" role="tab" aria-selected="true">
-              <i data-lucide="credit-card"></i>
-              <span>Mastercard / Quốc tế</span>
-            </button>
-            <button type="button" class="payment-tab" data-payment="bank" role="tab" aria-selected="false">
-              <i data-lucide="landmark"></i>
-              <span>Tài khoản ngân hàng</span>
+          <div class="payment-tabs payment-tabs--two" role="tablist" aria-label="Chọn phương thức thanh toán">
+            <button type="button" class="payment-tab active" data-payment="qr" role="tab" aria-selected="true">
+              <i data-lucide="qr-code"></i>
+              <span>Thanh toán QR (Sandbox)</span>
             </button>
             <button type="button" class="payment-tab" data-payment="cod" role="tab" aria-selected="false">
               <i data-lucide="banknote"></i>
-              <span>Thanh toán khi nhận hàng</span>
+              <span>Thanh toán trực tiếp</span>
             </button>
           </div>
 
-          <!-- Panel 1: Mastercard / Quốc tế (chia 2 mục nhỏ: Visa & PayPal) -->
-          <div class="payment-panel" id="panel-card" data-panel="card">
-            <div class="sub-payment-tabs" role="radiogroup" aria-label="Chọn hình thức thanh toán quốc tế">
-              <label class="sub-payment-option selected" data-subpayment="visa">
-                <input type="radio" name="cardSubMethod" value="visa" checked />
-                <span class="radio-dot"></span>
-                <div class="sub-payment-option__text">
-                  <strong>Thẻ Visa / Mastercard</strong>
-                  <span>Thanh toán trực tiếp bằng thẻ tín dụng / ghi nợ quốc tế</span>
-                </div>
-                <span class="sub-badge">VISA</span>
-              </label>
-
-              <label class="sub-payment-option" data-subpayment="paypal">
-                <input type="radio" name="cardSubMethod" value="paypal" />
-                <span class="radio-dot"></span>
-                <div class="sub-payment-option__text">
-                  <strong>Ví PayPal</strong>
-                  <span>Thanh toán nhanh qua tài khoản PayPal bảo mật</span>
-                </div>
-                <span class="sub-badge sub-badge--paypal">PayPal</span>
-              </label>
-            </div>
-
-            <!-- Phần nhỏ 1A: Form thẻ Visa / Mastercard -->
-            <div class="sub-payment-panel" id="subpanel-visa" data-subpanel="visa">
-              <div class="field">
-                <label for="cardName">Tên in trên thẻ <span class="req">*</span></label>
-                <input type="text" id="cardName" name="cardName" placeholder="NGUYEN VAN AN" autocomplete="cc-name" />
-                <span class="field-error" id="err-cardName"></span>
+          <!-- Panel 1: Thanh toán mã QR Sandbox -->
+          <div class="payment-panel" id="panel-qr" data-panel="qr">
+            <div class="qr-sandbox-box">
+              <div class="qr-sandbox-media">
+                <img id="qrSandboxImg" src="" alt="Mã QR thanh toán Sandbox" />
+                <span class="qr-sandbox-caption">Quét mã bằng app ngân hàng · Tự điền đúng số tiền</span>
               </div>
 
-              <div class="field">
-                <label for="cardNumber">Số thẻ Visa / Mastercard <span class="req">*</span></label>
-                <div class="input-with-icon">
-                  <input type="text" id="cardNumber" name="cardNumber" placeholder="4242 4242 4242 4242" inputmode="numeric" maxlength="19" autocomplete="cc-number" />
-                  <i data-lucide="credit-card"></i>
+              <div class="qr-sandbox-info">
+                <div class="qr-sandbox-head">
+                  <span class="qr-badge">VIETQR SANDBOX</span>
+                  <span class="qr-status-pill is-pending" id="qrStatusBadge">Chưa thanh toán</span>
                 </div>
-                <span class="field-error" id="err-cardNumber"></span>
-              </div>
 
-              <div class="form-grid-2">
-                <div class="field">
-                  <label for="cardExpiry">Ngày hết hạn <span class="req">*</span></label>
-                  <input type="text" id="cardExpiry" name="cardExpiry" placeholder="MM / YY" inputmode="numeric" maxlength="7" autocomplete="cc-exp" />
-                  <span class="field-error" id="err-cardExpiry"></span>
+                <div class="qr-amount-row">
+                  <span>Số tiền cần thanh toán</span>
+                  <strong id="qrAmountText">0₫</strong>
                 </div>
-                <div class="field">
-                  <label for="cardCvv">Mã bảo mật (CVV) <span class="req">*</span></label>
-                  <div class="input-with-icon">
-                    <input type="password" id="cardCvv" name="cardCvv" placeholder="•••" inputmode="numeric" maxlength="4" autocomplete="cc-csc" />
-                    <i data-lucide="help-circle" title="3 hoặc 4 chữ số ở mặt sau thẻ"></i>
+
+                <div class="qr-meta-list">
+                  <div class="qr-meta-item">
+                    <span>Ngân hàng</span>
+                    <strong id="qrBankInfo">MB Bank · 0123456789</strong>
                   </div>
-                  <span class="field-error" id="err-cardCvv"></span>
+                  <div class="qr-meta-item">
+                    <span>Chủ tài khoản</span>
+                    <strong id="qrAccountName">CTTSHOP SANDBOX</strong>
+                  </div>
+                  <div class="qr-meta-item">
+                    <span>Nội dung chuyển khoản</span>
+                    <strong id="qrTransferContent">CTTSHOP QR</strong>
+                  </div>
                 </div>
-              </div>
 
-              <p class="payment-hint">
-                Thông tin thẻ được mã hóa và xử lý bảo mật. CTTSHOP không lưu trữ đầy đủ số thẻ của bạn.
-              </p>
-            </div>
-
-            <!-- Phần nhỏ 1B: Form PayPal -->
-            <div class="sub-payment-panel" id="subpanel-paypal" data-subpanel="paypal" hidden>
-              <div class="field">
-                <label for="paypalEmail">Email tài khoản PayPal <span class="req">*</span></label>
-                <input type="email" id="paypalEmail" name="paypalEmail" placeholder="nguyenvana@gmail.com" autocomplete="email" />
-                <span class="field-error" id="err-paypalEmail"></span>
-              </div>
-
-              <div class="payment-info-box">
-                <i data-lucide="shield-check"></i>
-                <div>
-                  <strong>Thanh toán an toàn qua cổng PayPal</strong>
-                  <p>Sau khi nhấn Đặt hàng, hệ thống sẽ kết nối với tài khoản PayPal để xác nhận giao dịch. Đơn hàng được bảo vệ theo chính sách PayPal Buyer Protection.</p>
-                </div>
+                <button type="button" class="btn btn--qr-confirm btn--block" id="confirmQrBtn">
+                  <i data-lucide="check-circle-2"></i>
+                  <span id="confirmQrBtnLabel">Xác nhận đã thanh toán QR (Sandbox)</span>
+                </button>
+                <p class="payment-hint">
+                  Khi quét mã QR, hệ thống tự động điền đúng tổng số tiền cần thanh toán. Sau khi hoàn tất chuyển khoản Sandbox, nhấn xác nhận để lưu đơn hàng với trạng thái <strong>Đã thanh toán</strong>.
+                </p>
               </div>
             </div>
           </div>
 
-          <!-- Panel 2: Tài khoản ngân hàng liên kết -->
-          <div class="payment-panel" id="panel-bank" data-panel="bank" hidden>
-            <div class="field">
-              <label for="bankName">Chọn ngân hàng liên kết <span class="req">*</span></label>
-              <select id="bankName" name="bankName">
-                <option value="">Chọn ngân hàng của bạn</option>
-                <option value="Vietcombank">Vietcombank (VCB)</option>
-                <option value="Techcombank">Techcombank (TCB)</option>
-                <option value="BIDV">BIDV</option>
-                <option value="MB Bank">MB Bank</option>
-                <option value="VietinBank">VietinBank</option>
-                <option value="ACB">ACB</option>
-                <option value="VPBank">VPBank</option>
-                <option value="TPBank">TPBank</option>
-                <option value="Sacombank">Sacombank</option>
-              </select>
-              <span class="field-error" id="err-bankName"></span>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="field">
-                <label for="bankAccount">Số tài khoản liên kết <span class="req">*</span></label>
-                <input type="text" id="bankAccount" name="bankAccount" placeholder="Nhập số tài khoản" inputmode="numeric" />
-                <span class="field-error" id="err-bankAccount"></span>
-              </div>
-              <div class="field">
-                <label for="bankOwner">Tên chủ tài khoản <span class="req">*</span></label>
-                <input type="text" id="bankOwner" name="bankOwner" placeholder="NGUYEN VAN AN" />
-                <span class="field-error" id="err-bankOwner"></span>
-              </div>
-            </div>
-
-            <div class="payment-info-box">
-              <i data-lucide="shield-check"></i>
-              <div>
-                <strong>Xác thực an toàn qua Smart OTP</strong>
-                <p>Hệ thống sẽ gửi yêu cầu xác nhận về ứng dụng ngân hàng liên kết của bạn ngay sau khi bấm Đặt hàng. Hoàn toàn miễn phí giao dịch.</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Panel 3: Thanh toán khi nhận hàng (COD) -->
+          <!-- Panel 2: Thanh toán trực tiếp (COD) -->
           <div class="payment-panel" id="panel-cod" data-panel="cod" hidden>
             <div class="payment-info-box">
               <i data-lucide="package-check"></i>
               <div>
-                <strong>Thanh toán khi nhận hàng (COD)</strong>
-                <p>Bạn thanh toán tiền mặt hoặc chuyển khoản trực tiếp cho nhân viên giao hàng sau khi kiểm tra đúng mẫu mã và tình trạng nguyên seal. Không phát sinh phụ phí thu hộ.</p>
+                <strong>Thanh toán trực tiếp (COD)</strong>
+                <p>Bạn thanh toán tiền mặt trực tiếp cho nhân viên giao hàng sau khi kiểm tra đúng mẫu mã và tình trạng nguyên seal. Không phát sinh phụ phí thu hộ.</p>
               </div>
             </div>
           </div>
@@ -422,11 +342,8 @@
           </div>
 
           <div class="summary-payments">
-            <span>VISA</span>
-            <span>Mastercard</span>
-            <span>PayPal</span>
-            <span>Ngân hàng</span>
-            <span>COD</span>
+            <span>QR Sandbox</span>
+            <span>Thanh toán trực tiếp (COD)</span>
           </div>
         </div>
 
@@ -457,6 +374,39 @@
         <a href="./Assistant.html" class="btn btn--white">Tư vấn cài đặt cùng AI</a>
       </div>
     </section>
+
+    <!-- Modal xác nhận thanh toán QR Sandbox khi bấm Đặt hàng mà chưa bấm xác nhận -->
+    <div class="qr-modal-backdrop" id="qrConfirmModal" hidden>
+      <div class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+        <div class="qr-modal__head">
+          <h3 id="qrModalTitle">Quét mã QR để thanh toán (Sandbox)</h3>
+          <button type="button" class="qr-modal__close" id="qrModalClose" aria-label="Đóng">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="qr-modal__body">
+          <div class="qr-modal__img-wrap">
+            <img id="qrModalImg" src="" alt="Mã QR Sandbox" />
+          </div>
+          <div class="qr-modal__amount">
+            <span>Tổng tiền cần thanh toán</span>
+            <strong id="qrModalAmount">0₫</strong>
+          </div>
+          <p class="qr-modal__note">
+            Nội dung CK: <strong id="qrModalContent">CTTSHOP QR</strong> · Quét mã sẽ hiển thị đúng số tiền trên.
+          </p>
+          <div class="qr-modal__actions">
+            <button type="button" class="btn btn--primary btn--block" id="qrModalPaidBtn">
+              <i data-lucide="check-circle-2"></i>
+              <span>Đã thanh toán (Lưu trạng thái Đã trả)</span>
+            </button>
+            <button type="button" class="btn btn--white btn--block" id="qrModalLaterBtn">
+              <span>Đặt hàng trước, thanh toán sau</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Banner AI (có sẵn trong project) -->
     <section class="ai-banner">
