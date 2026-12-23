@@ -1,4 +1,5 @@
 const { query, withTransaction } = require('../config/database');
+const env = require('../config/env');
 const { AppError } = require('../middlewares/error.middleware');
 const { slugify } = require('../utils/slug.util');
 
@@ -125,28 +126,16 @@ async function createOrder(payload, authUser = null) {
         ? 'Giao hàng hỏa tốc (50.000₫)'
         : 'Giao hàng tiêu chuẩn (Miễn phí)';
 
-    const paymentType = ['card', 'bank', 'cod'].includes(payload.payment || payload.paymentType)
-      ? payload.payment || payload.paymentType
-      : 'cod';
+    const rawPayment = String(payload.payment || payload.paymentType || 'cod').toLowerCase();
+    const paymentType = rawPayment === 'qr' ? 'qr' : 'cod';
 
-    let paymentMethod = 'Thanh toán khi nhận hàng (COD)';
-    if (paymentType === 'card') {
-      paymentMethod =
-        payload.cardSubMethod === 'paypal'
-          ? 'Ví PayPal'
-          : 'Thẻ Visa / Mastercard';
-    } else if (paymentType === 'bank') {
-      paymentMethod = payload.bankName
-        ? `Tài khoản ngân hàng (${payload.bankName})`
-        : 'Tài khoản ngân hàng';
-    }
+    const qrPaid = paymentType === 'qr' && Boolean(payload.qrPaid);
+    const paymentMethod =
+      paymentType === 'qr'
+        ? 'Thanh toán QR (Sandbox)'
+        : 'Thanh toán trực tiếp (COD)';
 
-    const paymentDetails = {
-      cardSubMethod: paymentType === 'card' ? payload.cardSubMethod || 'visa' : '',
-      paypalEmail: paymentType === 'card' && payload.cardSubMethod === 'paypal' ? payload.paypalEmail || '' : '',
-      bankName: paymentType === 'bank' ? payload.bankName || '' : ''
-    };
-    const paymentStatus = paymentType === 'cod' ? 'pending' : 'paid';
+    const paymentStatus = paymentType === 'qr' && qrPaid ? 'paid' : 'pending';
 
     // Resolve and lock each variant in PostgreSQL to ensure authoritative price and stock integrity
     const resolvedItems = [];
@@ -257,7 +246,22 @@ async function createOrder(payload, authUser = null) {
     const randomSuffix = String(Date.now()).slice(-6);
     const orderCode = `#CTT-${randomSuffix}`;
     const trackingCode = `VN-CTT${randomSuffix}`;
-    const statusNote = 'Đơn hàng mới đặt thành công · Đang chờ CTTSHOP đóng gói và bàn giao vận chuyển';
+    const paymentDetails =
+      paymentType === 'qr'
+        ? {
+            provider: 'VietQR Sandbox',
+            bankId: env.qrSandbox.bankId,
+            accountNo: env.qrSandbox.accountNo,
+            accountName: env.qrSandbox.accountName,
+            transactionRef: String(payload.qrTransactionRef || `QR-SBX-${randomSuffix}`),
+            transferContent: String(payload.qrTransferContent || `CTTSHOP CTT-${randomSuffix}`),
+            paidAt: qrPaid ? new Date().toISOString() : null
+          }
+        : {};
+    const statusNote =
+      paymentType === 'qr' && qrPaid
+        ? 'Đã thanh toán QR (Sandbox) · Đang chờ CTTSHOP đóng gói và bàn giao vận chuyển'
+        : 'Đơn hàng mới đặt thành công · Đang chờ CTTSHOP đóng gói và bàn giao vận chuyển';
 
     const orderRes = await client.query(
       `INSERT INTO orders (
@@ -637,12 +641,52 @@ async function getOverviewStats() {
   };
 }
 
+async function confirmQrPayment(idOrCode, { transactionRef = '' } = {}) {
+  return withTransaction(async (client) => {
+    const raw = String(idOrCode || '').trim();
+    const isNumeric = /^\d+$/.test(raw);
+    const curRes = isNumeric
+      ? await client.query(`SELECT * FROM orders WHERE id = $1 FOR UPDATE`, [Number(raw)])
+      : await client.query(
+          `SELECT * FROM orders WHERE order_code = $1 OR order_code = $2 FOR UPDATE`,
+          [raw, raw.startsWith('#') ? raw : `#${raw}`]
+        );
+
+    if (curRes.rowCount === 0) return null;
+    const cur = curRes.rows[0];
+    if (cur.payment_type !== 'qr') {
+      throw new AppError('Đơn hàng này không sử dụng phương thức thanh toán QR.', 400, 'INVALID_PAYMENT_TYPE');
+    }
+
+    const details = {
+      ...(cur.payment_details || {}),
+      transactionRef: transactionRef || cur.payment_details?.transactionRef || `QR-SBX-${Date.now().toString().slice(-6)}`,
+      paidAt: new Date().toISOString()
+    };
+
+    const nextNote =
+      cur.order_status === 'pending'
+        ? 'Đã thanh toán QR (Sandbox) · Đang chờ CTTSHOP đóng gói và bàn giao vận chuyển'
+        : cur.status_note;
+
+    await client.query(
+      `UPDATE orders SET payment_status = 'paid', payment_details = $1, status_note = $2 WHERE id = $3`,
+      [JSON.stringify(details), nextNote, cur.id]
+    );
+    return cur.id;
+  }).then(async (orderId) => {
+    if (!orderId) return null;
+    return findByIdOrCode(orderId);
+  });
+}
+
 module.exports = {
   createOrder,
   findByUserId,
   findAllAdmin,
   findByIdOrCode,
   updateStatus,
+  confirmQrPayment,
   cancelByUser,
   deleteOrder,
   createShipperComment,

@@ -1,5 +1,18 @@
 import { apiRequest, buildQueryString } from '../Config/Url.js';
 
+export async function getQrSandboxConfig() {
+  const res = await apiRequest('/orders/qr-sandbox-config');
+  return res.data;
+}
+
+export async function confirmQrPayment(idOrCode, payload = {}) {
+  const res = await apiRequest(`/orders/${encodeURIComponent(idOrCode)}/confirm-qr`, {
+    method: 'PATCH',
+    body: payload
+  });
+  return res.data;
+}
+
 export async function createOrder(payload) {
   const res = await apiRequest('/orders', { method: 'POST', body: payload });
   return res.data;

@@ -13,6 +13,9 @@ const {
 
 const router = express.Router();
 
+// ================= QR SANDBOX CONFIG (Public) =================
+router.get('/qr-sandbox-config', orderController.getQrSandboxConfig);
+
 // ================= CHECKOUT / CREATE ORDER (Logged-in user or Guest) =================
 router.post('/', optionalAuthenticate, validateOrderPayload, orderController.createOrder);
 
@@ -29,6 +32,7 @@ router.get('/', authenticate, authorize('admin'), orderController.listAllOrders)
 
 // ================= SINGLE ORDER ACTIONS =================
 router.get('/:idOrCode', authenticate, orderController.getOrderDetail);
+router.patch('/:idOrCode/confirm-qr', optionalAuthenticate, orderController.confirmQrPayment);
 router.patch('/:idOrCode/status', authenticate, authorize('admin'), validateOrderStatusPayload, orderController.updateOrderStatus);
 router.patch('/:idOrCode/cancel', authenticate, orderController.cancelMyOrder);
 router.delete('/:idOrCode', authenticate, authorize('admin'), orderController.deleteOrder);

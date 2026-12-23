@@ -1,5 +1,6 @@
-/* CTTSHOP – Trang chủ: tải các sản phẩm nổi bật từ PostgreSQL API và nối sự kiện thêm giỏ hàng */
+/* CTTSHOP – Trang chủ: tải các sản phẩm nổi bật từ PostgreSQL API và nối sự kiện thêm giỏ hàng / yêu thích */
 import { getAllProducts } from '../../Service/ProductService.js';
+import { getWishlist, addWishlist, removeWishlist, getToken } from '../../Service/UserService.js';
 
 (async function () {
   'use strict';
@@ -13,10 +14,33 @@ import { getAllProducts } from '../../Service/ProductService.js';
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
 
+  let toastEl = null;
+  let toastTimer = null;
+  const showToast = (msg) => {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'home-toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  };
+
   try {
-    const res = await getAllProducts({ sort: 'rating' });
+    const [res, wishlistItems] = await Promise.all([
+      getAllProducts({ sort: 'rating' }),
+      getToken() ? getWishlist().catch(() => []) : Promise.resolve([])
+    ]);
     const all = res.items || [];
     if (all.length === 0) return;
+
+    const wishedIds = new Set(
+      (Array.isArray(wishlistItems) ? wishlistItems : []).map((w) => Number(w.productId))
+    );
 
     const pickedSlugs = ['macbook-air-13', 'iphone-17-pro', 'asus-zenbook-14-oled', 'samsung-galaxy-s26'];
     const featured = pickedSlugs
@@ -26,12 +50,21 @@ import { getAllProducts } from '../../Service/ProductService.js';
     const list = featured.length === 4 ? featured : all.slice(0, 4);
 
     grid.innerHTML = list
-      .map(
-        (p) => `
+      .map((p) => {
+        const isWished = wishedIds.has(Number(p.id));
+        return `
       <article class="product-card" data-slug="${esc(p.slug)}">
         <div class="merchandising">
           <div class="status">${esc(p.tag || 'Bán chạy')}</div>
-          <i data-lucide="heart"></i>
+          <button
+            type="button"
+            class="home-wish-btn${isWished ? ' active' : ''}"
+            data-home-wish="${p.id}"
+            aria-label="${isWished ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích'}"
+            aria-pressed="${isWished ? 'true' : 'false'}"
+          >
+            <i data-lucide="heart"></i>
+          </button>
         </div>
         <a href="/Frontend/Pages/productdetail.html?id=${encodeURIComponent(p.slug)}" style="display:block;text-decoration:none;">
           <img src="${esc(p.img)}" alt="${esc(p.name)}" class="product-image">
@@ -48,13 +81,53 @@ import { getAllProducts } from '../../Service/ProductService.js';
           <i data-lucide="plus"></i>
           Thêm vào giỏ
         </button>
-      </article>`
-      )
+      </article>`;
+      })
       .join('');
 
     if (window.lucide) window.lucide.createIcons();
 
-    grid.addEventListener('click', (e) => {
+    grid.addEventListener('click', async (e) => {
+      const wishBtn = e.target.closest('[data-home-wish]');
+      if (wishBtn) {
+        e.preventDefault();
+        const productId = Number(wishBtn.getAttribute('data-home-wish'));
+        const product = list.find((p) => Number(p.id) === productId);
+        if (!product) return;
+
+        const nextActive = wishBtn.classList.toggle('active');
+        wishBtn.setAttribute('aria-pressed', String(nextActive));
+        wishBtn.setAttribute('aria-label', nextActive ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích');
+
+        if (!getToken()) {
+          showToast(
+            nextActive
+              ? 'Đăng nhập để đồng bộ sản phẩm yêu thích vào tài khoản.'
+              : 'Đã bỏ yêu thích.'
+          );
+          return;
+        }
+
+        try {
+          const defVar = product.defaultVariant || (product.variants && product.variants[0]) || null;
+          if (nextActive) {
+            await addWishlist(product.id, defVar ? defVar.id : null);
+            wishedIds.add(productId);
+            showToast(`Đã thêm "${product.name}" vào danh sách yêu thích`);
+          } else {
+            await removeWishlist(product.id);
+            wishedIds.delete(productId);
+            showToast(`Đã bỏ "${product.name}" khỏi danh sách yêu thích`);
+          }
+        } catch (err) {
+          wishBtn.classList.toggle('active', !nextActive);
+          wishBtn.setAttribute('aria-pressed', String(!nextActive));
+          wishBtn.setAttribute('aria-label', !nextActive ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích');
+          showToast(err?.message || 'Không thể cập nhật danh sách yêu thích.');
+        }
+        return;
+      }
+
       const btn = e.target.closest('[data-home-add]');
       if (!btn) return;
       const slug = btn.getAttribute('data-home-add');

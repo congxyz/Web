@@ -4,6 +4,7 @@ const smartphoneRoutes = require('./smartphone.routes');
 const laptopRoutes = require('./laptop.routes');
 const productRoutes = require('./product.routes');
 const orderRoutes = require('./order.routes');
+const aiRoutes = require('./ai.routes');
 const { testConnection } = require('../config/database');
 
 const router = express.Router();
@@ -34,5 +35,6 @@ router.use('/smartphones', smartphoneRoutes);
 router.use('/laptops', laptopRoutes);
 router.use('/products', productRoutes);
 router.use('/orders', orderRoutes);
+router.use('/ai', aiRoutes);
 
 module.exports = router;

@@ -1,5 +1,3 @@
-export const GeminiAPIKey = "";
-
 const isExpressOrigin =
   typeof window !== 'undefined' &&
   window.location &&
