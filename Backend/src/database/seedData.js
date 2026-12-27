@@ -77,7 +77,7 @@ function buildLaptopVariants(laptop) {
         listPrice,
         salePrice,
         stock,
-        imageUrl: laptop.images[0] || '',
+        imageUrl: laptop.images[cIdx % laptop.images.length] || laptop.images[0] || '',
         isDefault: cfg.isDefault ? cIdx === 0 : cfgIdx === 0 && cIdx === 0
       });
     });
@@ -108,7 +108,13 @@ const RAW_SMARTPHONES = [
     salePrice: 28490000,
     src: 'tgdd',
     sub: 'Chip A19 · Màn hình 6,3" ProMotion 120Hz',
-    images: ['https://cdn2.cellphones.com.vn/insecure/rs:fill:300:300/q:100/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone_17_256gb-3_2.jpg'],
+    images: [
+      'https://cdn2.cellphones.com.vn/insecure/rs:fill:300:300/q:100/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone_17_256gb-3_2.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone_17_sage_pdp_image_position_1_sage_color__vn-vi_1.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone_17_256gb-2.jpg',
+      'https://cellphones.com.vn/media/catalog/product/2/5/256gb_3.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone_17_256gb_2_1.jpg'
+    ],
     colors: [
       ['Tím oải hương', '#d8cce6', 0],
       ['Xanh lá xô thơm', '#b9c4a8', 300000],
@@ -138,7 +144,11 @@ const RAW_SMARTPHONES = [
     salePrice: 31990000,
     src: 'tgdd',
     sub: 'Chip A19 Pro · Khung nhôm nguyên khối · 6,3"',
-    images: ['https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-256-gb.png'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-cam.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-2.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-3.jpg'
+    ],
     colors: [
       [...C.orange, 0],
       [...C.deepBlue, -300000],
@@ -167,8 +177,9 @@ const RAW_SMARTPHONES = [
     src: 'tgdd',
     sub: 'Chip A19 Pro · Màn hình 6,9" · Pin lớn nhất',
     images: [
-      'https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-max_3.jpg',
-      cps('i/p/iphone-17-pro-max_3_4.jpg')
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-max.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-max-1.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-max-2.jpg'
     ],
     colors: [
       [...C.orange, 0],
@@ -197,7 +208,12 @@ const RAW_SMARTPHONES = [
     salePrice: 22990000,
     src: 'tgdd',
     sub: 'Mỏng 5,6mm · Chip A19 Pro · 6,5"',
-    images: ['https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone_air-3_2.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone_17_256gb-4.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone_17_256gb-5.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone_air.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone_air-2.jpg'
+    ],
     colors: [
       ['Trắng mây', '#f1f1ee', 0],
       ['Vàng nhạt', '#eadfc8', 500000],
@@ -226,7 +242,11 @@ const RAW_SMARTPHONES = [
     salePrice: 38990000,
     src: 'tgdd',
     sub: 'Chip A20 Pro 2nm · 6,3" · Dynamic Island thu gọn',
-    images: ['https://cdn2.cellphones.com.vn/insecure/rs:fill:300:300/q:100/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-01.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-02_3.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-01_5.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-02-1.jpg'
+    ],
     colors: [
       [...C.iceBlue, 0],
       [...C.burgundy, 600000],
@@ -254,7 +274,11 @@ const RAW_SMARTPHONES = [
     salePrice: 41990000,
     src: 'tgdd',
     sub: 'Chip A20 Pro 2nm · Màn hình 6,9"',
-    images: ['https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-max-01.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-max-03_1.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-max-01_1_1.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-max-04.jpg'
+    ],
     colors: [
       [...C.iceBlue, 0],
       [...C.burgundy, 800000],
@@ -282,7 +306,10 @@ const RAW_SMARTPHONES = [
     salePrice: 64999000,
     src: 'tgdd',
     sub: 'iPhone màn hình gập đầu tiên · Khung titan',
-    images: ['https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-duo-01.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-duo-01.jpg',
+      'https://cellphones.com.vn/media/catalog/product/i/p/iphone-duo-01_1.jpg'
+    ],
     colors: [
       ['Trắng sao', '#f4f3ef', 0],
       [...C.spaceBlack, 1000000]
@@ -311,7 +338,12 @@ const RAW_SMARTPHONES = [
     salePrice: 20500000,
     src: 'tgdd',
     sub: '12GB RAM · Exynos 2600 · Galaxy AI',
-    images: ['https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-1.jpg'],
+    images: [
+      'https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-1.jpg',
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-plus_3.jpg',
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-plus-30_3.jpg',
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-plus-10_3.jpg'
+    ],
     colors: [
       [...C.cobalt, 0],
       [...C.black, -200000],
@@ -341,8 +373,10 @@ const RAW_SMARTPHONES = [
     src: 'tgdd',
     sub: '12GB RAM · Màn hình 6,7" · Galaxy AI',
     images: [
-      'https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-plus.jpg',
-      cps('s/a/samsung-galaxy-s26-plus-10.jpg')
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-plus-20_3.jpg',
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-plus_3.jpg',
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-plus-30_3.jpg',
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-plus-10_3.jpg'
     ],
     colors: [
       [...C.cobalt, 0],
@@ -372,7 +406,12 @@ const RAW_SMARTPHONES = [
     salePrice: 30600000,
     src: 'tgdd',
     sub: 'Snapdragon 8 Elite Gen 5 for Galaxy · Bút S Pen',
-    images: ['https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-ultra-1.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-ultra_3.jpg',
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-ultra-11_3.jpg',
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-ultra-33_3.jpg',
+      'https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-ultra-22_3.jpg'
+    ],
     colors: [
       [...C.cobalt, 0],
       [...C.black, -400000],
@@ -405,7 +444,8 @@ const RAW_SMARTPHONES = [
     sub: '12GB RAM · Snapdragon 8 Elite Gen 5 · Leica',
     images: [
       'https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-17-5g.jpg',
-      'https://cdn2.cellphones.com.vn/358x/media/catalog/product/x/i/xiaomi-17_2.jpg'
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-17-12gb-512gb-1.jpg',
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-17-12gb-512gb-3.jpg'
     ],
     colors: [
       [...C.green, 0],
@@ -434,7 +474,11 @@ const RAW_SMARTPHONES = [
     salePrice: 29890000,
     src: 'tgdd',
     sub: '16GB RAM · Cảm biến 1 inch · Leica',
-    images: ['https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-17-ultra-den.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-17-ultra-den-xanhla_2.jpg',
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-17-ultra-den_2.jpg',
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-xiaomi-17-ultra-trang_1_2.jpg'
+    ],
     colors: [
       [...C.green, 0],
       [...C.black, -400000],
@@ -465,8 +509,9 @@ const RAW_SMARTPHONES = [
     src: 'tgdd',
     sub: '12GB RAM · Dimensity 9500 · Pin 7.025 mAh',
     images: [
+      'https://cellphones.com.vn/media/catalog/product/o/p/oppo-find-x9-2_1_5.jpg',
       'https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/x/9/x9-1_1.jpg',
-      'https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/l/slider-oppo-find-x9-12gb-256gb_6.jpg'
+      'https://cellphones.com.vn/media/catalog/product/o/p/oppo-find-x9_1_4.jpg'
     ],
     colors: [
       [...C.titanGrey, 0],
@@ -526,8 +571,9 @@ const RAW_SMARTPHONES = [
     src: 'tgdd',
     sub: '12GB RAM · Thiết kế nhỏ gọn · Hasselblad',
     images: [
-      'https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/o/p/oppo-find-x9s-25.jpg',
-      'https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/l/slider-oppo-find-x9s-12gb-256gb.jpg'
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-oppo-find-x9s-2_1.jpg',
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-oppo-find-x9s-1_1.jpg',
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-oppo-find-x9s_8.jpg'
     ],
     colors: [
       ['Cam nhạt', '#f2c3a0', 0],
@@ -588,7 +634,11 @@ const RAW_SMARTPHONES = [
     salePrice: 23990000,
     src: 'tgdd',
     sub: '12GB RAM · Camera ZEISS 200MP · 6,31"',
-    images: ['https://cdn2.cellphones.com.vn/x/media/catalog/product/d/i/dien-thoai-vivo-x300-12gb-256gb-cu-dep.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-vivo-x300-12gb-256gb-cu-dep.jpg',
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-vivo-x300-12gb-256gb-cu-dep-2.jpg',
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-vivo-x300-12gb-256gb-cu-dep_1.jpg'
+    ],
     colors: [
       ['Hồng phấn', '#f1cfd3', 0],
       ['Xanh lam', '#9fb7c9', 300000],
@@ -616,7 +666,10 @@ const RAW_SMARTPHONES = [
     salePrice: 29290000,
     src: 'tgdd',
     sub: '16GB RAM · Tele ZEISS 200MP · 6,78"',
-    images: ['https://cdn2.cellphones.com.vn/x/media/catalog/product/v/i/vivo-x300-pro-16gb-512gb-cu-dep.jpg'],
+    images: [
+      'https://cdn2.cellphones.com.vn/x/media/catalog/product/v/i/vivo-x300-pro-16gb-512gb-cu-dep.jpg',
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-vivo-x300-12gb-256gb-cu-dep_1.jpg'
+    ],
     colors: [
       ['Nâu sa mạc', '#b08d6a', 0],
       [...C.black, -400000]
@@ -643,7 +696,10 @@ const RAW_SMARTPHONES = [
     salePrice: 36990000,
     src: 'tgdd',
     sub: '16GB RAM · Snapdragon 8 Elite Gen 5 · ZEISS',
-    images: ['https://cdn2.cellphones.com.vn/x/media/catalog/product/d/i/dien-thoai-vivo-x300-ultra-16gb-512gb-cu-dep-2.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-vivo-x300-ultra-16gb-512gb-cu-dep-2_1.jpg',
+      'https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-vivo-x300-ultra-16gb-512gb-cu-dep.jpg'
+    ],
     colors: [
       [...C.green, 0],
       [...C.black, -500000]
@@ -672,7 +728,12 @@ const RAW_LAPTOPS = [
     stock: 12,
     src: 'tgdd',
     sub: 'Apple M5 10 CPU / 8 GPU · 16GB · 256GB / 512GB SSD',
-    images: ['https://ttcenter.com.vn/uploads/product/qpyjh8ry-2549-macbook-air-m5-13-inch-2026-10cpu-8gpu-16gb-512gb-new.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/x/a/xanh_5_11.png',
+      'https://cellphones.com.vn/media/catalog/product/b/_/b_c_3_2.png',
+      'https://cellphones.com.vn/media/catalog/product/v/_/v_ng_2_10.png',
+      'https://cellphones.com.vn/media/catalog/product/_/e/_en_5_9.png'
+    ],
     colors: [
       ['Xanh da trời', '#c9dde8', 0],
       [...C.silver, -300000],
@@ -703,7 +764,10 @@ const RAW_LAPTOPS = [
     stock: 8,
     src: 'tgdd',
     sub: 'Apple M4 Pro 12 CPU / 16 GPU · 16GB / 24GB · 512GB / 1TB SSD',
-    images: ['https://ttcenter.com.vn/uploads/product/5kqgin1j-1887-macbook-pro-14inch-m2-pro-16gb-1tb-like-new.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/m/a/macbook_pro_14-inch_m4_chip_space_black_pdp_image_position_1__vn-vi.jpg',
+      'https://cellphones.com.vn/media/catalog/product/m/a/macbook_pro_14-inch_m4_chip_silver_pdp_image_position_1__vn-vi.jpg'
+    ],
     colors: [
       [...C.spaceBlack, 0],
       [...C.silver, -500000]
@@ -732,7 +796,10 @@ const RAW_LAPTOPS = [
     stock: 5,
     src: 'tgdd',
     sub: 'Apple M4 Max 14 CPU / 32 GPU · 32GB / 64GB · 1TB / 2TB SSD',
-    images: ['https://ttcenter.com.vn/uploads/product/16lhm5au-505-macbook-pro-16inch-m2-pro-16gb-512gb.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/t/e/text_ng_n_1__9_142.png',
+      'https://cellphones.com.vn/media/catalog/product/t/e/text_ng_n_15_116.png'
+    ],
     colors: [
       [...C.spaceBlack, 0],
       [...C.silver, -700000]
@@ -762,7 +829,10 @@ const RAW_LAPTOPS = [
     stock: 8,
     src: 'tgdd',
     sub: 'Intel Core Ultra · 16GB / 32GB · 512GB / 1TB SSD · 2.5K cảm ứng',
-    images: ['https://ttcenter.com.vn/uploads/product/g6fcd9op-3421-dell-xps-13-dx13260-2026-core-5-320-8gb-512gb-13-4-2-5k-touch-new.jpg'],
+    images: [
+      'https://ttcenter.com.vn/uploads/product/g6fcd9op-3421-dell-xps-13-dx13260-2026-core-5-320-8gb-512gb-13-4-2-5k-touch-new.jpg',
+      'https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/xps-notebooks/xps-13-dx13260/media-gallery/sky/laptop-xps-13-sky-dx13260-silver-gallery-1.psd?fmt=png-alpha&pscan=auto&scl=1&hei=804&wid=1043&qlt=100,0&resMode=sharp2&size=1043,804'
+    ],
     colors: [
       ['Graphite', '#3a3b3f', 0],
       [...C.silver, 400000]
@@ -790,7 +860,10 @@ const RAW_LAPTOPS = [
     stock: 5,
     src: 'ref',
     sub: 'Intel Core i7 / Ultra 9 · 16GB / 32GB · 512GB / 1TB SSD · RTX 4050',
-    images: ['https://ttcenter.com.vn/uploads/product/brwxajm6-809-dell-xps-15-9530-core-i7-13700h-ram-16gb-ssd-512gb-intel-arc-a370m-4gb-15-6-fhd-new.jpeg'],
+    images: [
+      'https://ttcenter.com.vn/uploads/product/brwxajm6-809-dell-xps-15-9530-core-i7-13700h-ram-16gb-ssd-512gb-intel-arc-a370m-4gb-15-6-fhd-new.jpeg',
+      'https://ttcenter.com.vn/uploads/product/g6fcd9op-3421-dell-xps-13-dx13260-2026-core-5-320-8gb-512gb-13-4-2-5k-touch-new.jpg'
+    ],
     colors: [
       ['Platinum Silver', '#d9dadc', 0],
       ['Graphite', '#3a3b3f', 600000]
@@ -820,7 +893,10 @@ const RAW_LAPTOPS = [
     stock: 9,
     src: 'tgdd',
     sub: 'Intel Core Ultra 5 / 7 · 16GB / 32GB · 512GB / 1TB SSD · 3K OLED',
-    images: ['https://ttcenter.com.vn/uploads/product/iixmc2wj-1909-asus-zenbook-14-oled-ux3405-2025-ultra-9-285h-ram-32gb-ssd-1tb-14-3k-oled-120hz-new.jpg'],
+    images: [
+      'https://ttcenter.com.vn/uploads/product/iixmc2wj-1909-asus-zenbook-14-oled-ux3405-2025-ultra-9-285h-ram-32gb-ssd-1tb-14-3k-oled-120hz-new.jpg',
+      'https://www.asus.com/media/global/gallery/3hbt7z3zgl8whunr_setting_xxx_0_90_end_184.png'
+    ],
     colors: [
       ['Ponder Blue', '#2d3a55', 0],
       ['Foggy Silver', '#c9cbcf', 300000]
@@ -848,7 +924,10 @@ const RAW_LAPTOPS = [
     stock: 6,
     src: 'tgdd',
     sub: 'Ryzen AI 9 HX 370 · 16GB / 32GB · 1TB / 2TB SSD · RTX 5060',
-    images: ['https://ttcenter.com.vn/uploads/product/6stqjd69-1267-asus-rog-zephyrus-g14-ga402xv-ryzen-9-7940hs-16gb-512gb-rtx-4060-14-2k-ips-165hz-new.jpg'],
+    images: [
+      'https://ttcenter.com.vn/uploads/product/6stqjd69-1267-asus-rog-zephyrus-g14-ga402xv-ryzen-9-7940hs-16gb-512gb-rtx-4060-14-2k-ips-165hz-new.jpg',
+      'https://press.asus.com/assets/w_640,h_640/48f93d02-6222-49d1-970c-77d99c2ec87e/2024%20ROG%20Zephyrus%20G14%20platinum%20white%20front.png'
+    ],
     colors: [
       ['Eclipse Gray', '#3b3d42', 0],
       ['Platinum White', '#e6e6e6', 700000]
@@ -878,7 +957,10 @@ const RAW_LAPTOPS = [
     stock: 7,
     src: 'ref',
     sub: 'Intel Core Ultra 7 155H · 16GB / 32GB · 512GB / 1TB SSD · OLED cảm ứng',
-    images: ['https://ttcenter.com.vn/uploads/product/7ze5katp-2442-lenovo-yoga-7-2-in-1-14iml9-core-ultra-7-155h-32gb-1tb-intel-arc-14-inch-2-8k-wqxga-120hz-new.jpg'],
+    images: [
+      'https://cellphones.com.vn/media/catalog/product/t/e/text_ng_n_14__6_2.png',
+      'https://store.lenovo.com/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/8/2/82YL0096IN-0_1.webp'
+    ],
     colors: [
       ['Storm Grey', '#5c5f66', 0],
       ['Tidal Teal', '#3b6472', 400000]
@@ -906,7 +988,10 @@ const RAW_LAPTOPS = [
     stock: 6,
     src: 'tgdd',
     sub: 'Gen 13 · Intel Core Ultra 7 258V · 16GB / 32GB · 1TB / 2TB SSD',
-    images: ['https://ttcenter.com.vn/uploads/product/tcdn1i72-2519-lenovo-thinkpad-x1-carbon-gen-13-aura-edition-21ns010jvn-intel-core-ultra-7-258v-32gb-1tb-intel-arc-graphics-14-2-8k-ole.jpg'],
+    images: [
+      'https://ttcenter.com.vn/uploads/product/tcdn1i72-2519-lenovo-thinkpad-x1-carbon-gen-13-aura-edition-21ns010jvn-intel-core-ultra-7-258v-32gb-1tb-intel-arc-graphics-14-2-8k-ole.jpg',
+      'https://cellphones.com.vn/media/catalog/product/t/e/text_ng_n_14__6_2.png'
+    ],
     colors: [
       ['Đen carbon', '#1f2023', 0],
       ['Xám titan', '#6c6f75', 800000]
@@ -936,7 +1021,10 @@ const RAW_LAPTOPS = [
     stock: 5,
     src: 'ref',
     sub: 'Intel Core Ultra 7 155H · 16GB / 32GB · 1TB SSD · 2.8K OLED',
-    images: ['https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgisDdBLcu8NdOhpCP7nXFbPNOkUjooZq1qaF9eafykw&s=10'],
+    images: [
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgisDdBLcu8NdOhpCP7nXFbPNOkUjooZq1qaF9eafykw&s=10',
+      'https://cellphones.com.vn/media/catalog/product/t/e/text_ng_n_13__7_36.png'
+    ],
     colors: [
       ['Nightfall Black', '#24252a', 0],
       ['Slate Blue', '#4b5d78', 500000]
@@ -964,7 +1052,10 @@ const RAW_LAPTOPS = [
     stock: 10,
     src: 'ref',
     sub: 'Intel Core i5 / i7 · 8GB / 16GB · 256GB / 512GB / 1TB SSD · 15,6" FHD',
-    images: ['https://ttcenter.com.vn/uploads/product/wo9qhlzc-3244-hp-pavilion-15-cs3014tu-core-i5-1035g1-8gb-256gb-likenew.jpg'],
+    images: [
+      'https://ttcenter.com.vn/uploads/product/wo9qhlzc-3244-hp-pavilion-15-cs3014tu-core-i5-1035g1-8gb-256gb-likenew.jpg',
+      'https://cdn.mediamart.vn/images/news/review-hp-pavilion-15-thit-k-sang-trng-hiu-nang-mnh-m-vi-mc-gia-tm-trung_fae7bbd7.jpg'
+    ],
     colors: [
       ['Bạc tự nhiên', '#d5d6d8', 0],
       ['Vàng ấm', '#dfd2b8', 300000]
@@ -995,7 +1086,10 @@ const RAW_LAPTOPS = [
     stock: 8,
     src: 'ref',
     sub: 'Intel Core Ultra 7 155H · 16GB / 32GB · 512GB / 1TB SSD · 3K AMOLED',
-    images: ['https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDQNz3e2Uh9Zu-NpD_yq_l2pZGYs44_8aqZbBgzoxwow&s=10'],
+    images: [
+      'https://images.samsung.com/is/image/samsung/p6pim/ie/np960xgk-kg2uk/gallery/ie-galaxy-book4-pro-16-inch-np960-np960xgk-kg2uk-539929706?$720_576_JPG$',
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDQNz3e2Uh9Zu-NpD_yq_l2pZGYs44_8aqZbBgzoxwow&s=10'
+    ],
     colors: [
       ['Moonstone Gray', '#5b5e63', 0],
       [...C.silver, 300000]
@@ -1023,7 +1117,10 @@ const RAW_LAPTOPS = [
     stock: 4,
     src: 'ref',
     sub: 'Intel Core Ultra 9 185H · 32GB / 64GB · 1TB / 2TB SSD · RTX 4070',
-    images: ['https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2u9fyX9V83WMDoL90k0sv9NIe7zCscvtFHc8kpITj6A&s=10'],
+    images: [
+      'https://images.samsung.com/is/image/samsung/p6pim/ie/np960xgk-kg2uk/gallery/ie-galaxy-book4-pro-16-inch-np960-np960xgk-kg2uk-539929706?$720_576_JPG$',
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2u9fyX9V83WMDoL90k0sv9NIe7zCscvtFHc8kpITj6A&s=10'
+    ],
     colors: [
       ['Moonstone Gray', '#5b5e63', 0],
       [...C.silver, 600000]
