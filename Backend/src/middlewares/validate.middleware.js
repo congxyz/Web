@@ -144,10 +144,7 @@ function validateOrderStatusPayload(req, _res, next) {
 }
 
 function validateShipperCommentPayload(req, _res, next) {
-  const { shipperName, message } = req.body || {};
-  if (!shipperName || !String(shipperName).trim()) {
-    return next(new AppError('Vui lòng nhập tên shipper.', 400, 'VALIDATION_ERROR'));
-  }
+  const { message } = req.body || {};
   if (!message || !String(message).trim()) {
     return next(new AppError('Vui lòng nhập nội dung ghi chú.', 400, 'VALIDATION_ERROR'));
   }

@@ -156,16 +156,30 @@ const bulkDeleteOrders = asyncHandler(async (req, res) => {
   });
 });
 
-// ---------- Shipper Comments ----------
+// ---------- Order Notes (Customer -> Admin) ----------
 const addShipperComment = asyncHandler(async (req, res) => {
   const order = await orderModel.findByIdOrCode(req.params.idOrCode);
   if (!order) {
     throw new AppError('Không tìm thấy đơn hàng.', 404, 'ORDER_NOT_FOUND');
   }
-  const comment = await orderModel.createShipperComment(order.id, order.code, req.body);
+  const authorName =
+    (req.body.shipperName && String(req.body.shipperName).trim()) ||
+    (req.user && req.user.fullName) ||
+    order.customerName ||
+    'Khách hàng';
+  const authorCode =
+    (req.body.shipperCode && String(req.body.shipperCode).trim()) ||
+    (req.user && req.user.customerCode) ||
+    '';
+
+  const comment = await orderModel.createShipperComment(order.id, order.code, {
+    ...req.body,
+    shipperName: authorName,
+    shipperCode: authorCode
+  });
   res.status(201).json({
     success: true,
-    message: `Đã gửi ghi chú từ shipper tới Admin cho đơn ${order.code}.`,
+    message: `Đã gửi ghi chú về đơn ${order.code}.`,
     data: comment
   });
 });
@@ -177,7 +191,7 @@ const deleteShipperComment = asyncHandler(async (req, res) => {
   }
   res.json({
     success: true,
-    message: 'Đã xóa ghi chú shipper.'
+    message: 'Đã xóa ghi chú đơn hàng.'
   });
 });
 

@@ -95,13 +95,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  document.querySelectorAll('[data-provider]').forEach((button) => {
-    button.addEventListener('click', () => {
-      formMessage.style.color = '#64748B';
-      formMessage.textContent = `Đăng nhập bằng ${button.dataset.provider} cần được cấu hình OAuth.`;
-    });
-  });
-
   document.getElementById('forgot-link').addEventListener('click', (event) => {
     event.preventDefault();
     formMessage.style.color = '#64748B';
