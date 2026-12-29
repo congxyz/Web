@@ -143,13 +143,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  document.querySelectorAll('[data-provider]').forEach((button) => {
-    button.addEventListener('click', () => {
-      message.style.color = '#64748B';
-      message.textContent = `Đăng ký bằng ${button.dataset.provider} cần được cấu hình xác thực OAuth.`;
-    });
-  });
-
   document.querySelectorAll('.static-link').forEach((link) => {
     link.addEventListener('click', (event) => {
       event.preventDefault();

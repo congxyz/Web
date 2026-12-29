@@ -21,12 +21,12 @@ import {
 (function () {
   'use strict';
 
-  const SHIPPER_CATEGORY_LABELS = {
-    update: 'Cập nhật giao hàng',
-    delay: 'Trễ hẹn / Đổi lịch',
-    unreachable: 'Không liên lạc được khách',
-    issue: 'Sự cố hàng hóa / Địa chỉ',
-    completed: 'Báo cáo hoàn tất'
+  const ORDER_NOTE_CATEGORY_LABELS = {
+    update: 'Thay đổi thông tin',
+    delay: 'Hẹn lại giờ giao',
+    unreachable: 'Cập nhật liên hệ',
+    issue: 'Vấn đề đơn hàng / Địa chỉ',
+    completed: 'Phản hồi sau nhận hàng'
   };
 
   const SECTION_LABELS = {
@@ -201,9 +201,9 @@ import {
     const primaryBtnText = order.status === 'shipping' || order.status === 'processing' ? 'Theo dõi' : 'Chi tiết';
     const secondaryLinkText = order.status === 'delivered' ? 'Mua lại' : 'Xem chi tiết';
     const secondaryAction = order.status === 'delivered' ? 'reorder' : 'detail';
-    const shipperNotes = order.shipperComments || [];
-    const hasUrgentNote = shipperNotes.some((c) => c.priority === 'urgent' && c.adminStatus !== 'acknowledged');
-    const shipperPillLabel = shipperNotes.length > 0 ? `${shipperNotes.length} ghi chú Shipper` : 'Ghi chú Shipper';
+    const customerNotes = order.shipperComments || [];
+    const hasUrgentNote = customerNotes.some((c) => c.priority === 'urgent' && c.adminStatus !== 'acknowledged');
+    const notePillLabel = customerNotes.length > 0 ? `${customerNotes.length} ghi chú` : 'Ghi chú đơn hàng';
 
     return (
       `<article class="order-card" data-order-code="${esc(order.code)}">` +
@@ -224,9 +224,9 @@ import {
       '  </div>' +
       '  <div class="order-footer">' +
       `    <p class="order-footer__note">${esc(order.statusNote || meta.label)}</p>` +
-      `    <button type="button" class="order-shipper-pill${hasUrgentNote ? ' order-shipper-pill--urgent' : ''}" data-order-action="shipper-notes" data-code="${esc(order.code)}" title="Xem và gửi ghi chú từ Shipper tới Admin">` +
-      '      <i data-lucide="truck"></i>' +
-      `      <span>${shipperPillLabel}</span>` +
+      `    <button type="button" class="order-shipper-pill${hasUrgentNote ? ' order-shipper-pill--urgent' : ''}" data-order-action="shipper-notes" data-code="${esc(order.code)}" title="Xem và gửi ghi chú của bạn về đơn hàng">` +
+      '      <i data-lucide="message-square"></i>' +
+      `      <span>${notePillLabel}</span>` +
       '    </button>' +
       `    <button type="button" class="order-footer__link" data-order-action="${secondaryAction}" data-code="${esc(order.code)}">${secondaryLinkText}</button>` +
       `    <button type="button" class="account-action-btn" data-order-action="detail" data-code="${esc(order.code)}">` +
@@ -262,31 +262,32 @@ import {
   }
 
   function shipperCommentItemHtml(comment) {
-    const catLabel = SHIPPER_CATEGORY_LABELS[comment.category] || 'Cập nhật giao hàng';
+    const catLabel = ORDER_NOTE_CATEGORY_LABELS[comment.category] || 'Thay đổi thông tin';
     const isUrgent = comment.priority === 'urgent';
     const isAck = comment.adminStatus === 'acknowledged';
     const adminBadgeClass = isAck ? 'shipper-tag--acknowledged' : 'shipper-tag--pending';
     const adminBadgeText = isAck ? 'Admin đã tiếp nhận' : 'Chờ Admin xem';
     const timeLabel = formatDateTimeVi(comment.createdAt) || 'Vừa xong';
+    const authorName = comment.shipperName || state.profile?.fullName || 'Khách hàng';
 
     return (
       `<article class="shipper-comment${isUrgent ? ' shipper-comment--urgent' : ''}">` +
       '  <div class="shipper-comment__top">' +
       '    <div class="shipper-comment__author">' +
-      `      <span class="shipper-comment__avatar" aria-hidden="true">${esc(getInitials(comment.shipperName))}</span>` +
-      `      <span class="shipper-comment__name">${esc(comment.shipperName)}` +
+      `      <span class="shipper-comment__avatar" aria-hidden="true">${esc(getInitials(authorName))}</span>` +
+      `      <span class="shipper-comment__name">${esc(authorName)}` +
       (comment.shipperCode ? ` <span class="shipper-comment__code">(${esc(comment.shipperCode)})</span>` : '') +
       '      </span>' +
       '    </div>' +
       '    <div class="shipper-comment__badges">' +
       `      <span class="shipper-tag shipper-tag--category">${esc(catLabel)}</span>` +
-      (isUrgent ? '<span class="shipper-tag shipper-tag--urgent">Khẩn cấp</span>' : '') +
+      (isUrgent ? '<span class="shipper-tag shipper-tag--urgent">Cần gấp</span>' : '') +
       `      <span class="shipper-tag ${adminBadgeClass}">${adminBadgeText}</span>` +
       '    </div>' +
       '  </div>' +
       `  <p class="shipper-comment__message">${esc(comment.message)}</p>` +
       '  <div class="shipper-comment__foot">' +
-      `    <span>Gửi tới Admin · ${esc(timeLabel)}</span>` +
+      `    <span>Khách hàng gửi · ${esc(timeLabel)}</span>` +
       `    <button type="button" class="shipper-comment__delete" data-shipper-delete="${esc(comment.id)}" data-order-code="${esc(comment.orderCode)}">Xóa</button>` +
       '  </div>' +
       '</article>'
@@ -301,48 +302,43 @@ import {
     if (!listEl) return;
     listEl.innerHTML =
       comments.length === 0
-        ? '<div class="shipper-notes__empty">Chưa có ghi chú nào từ shipper gửi đến Admin cho đơn hàng này.</div>'
+        ? '<div class="shipper-notes__empty">Chưa có ghi chú nào của bạn cho đơn hàng này.</div>'
         : comments.map(shipperCommentItemHtml).join('');
   }
 
   function shipperNotesSectionHtml(order) {
     const comments = order.shipperComments || [];
-    const identity = state.shipperIdentity;
     const listHtml =
       comments.length === 0
-        ? '<div class="shipper-notes__empty">Chưa có ghi chú nào từ shipper gửi đến Admin cho đơn hàng này.</div>'
+        ? '<div class="shipper-notes__empty">Chưa có ghi chú nào của bạn cho đơn hàng này.</div>'
         : comments.map(shipperCommentItemHtml).join('');
 
     return (
-      '<section class="shipper-notes" id="shipperNotesSection" aria-label="Ghi chú từ Shipper gửi Admin">' +
+      '<section class="shipper-notes" id="shipperNotesSection" aria-label="Ghi chú của khách hàng về đơn hàng">' +
       '  <div class="shipper-notes__head">' +
       '    <div>' +
-      '      <h4 class="shipper-notes__title"><i data-lucide="truck"></i><span>Ghi chú Shipper gửi Admin</span></h4>' +
-      `      <p class="shipper-notes__sub">Báo cáo tiến độ giao nhận hoặc sự cố phát sinh của đơn ${esc(order.code)} trực tiếp cho quản trị viên.</p>` +
+      '      <h4 class="shipper-notes__title"><i data-lucide="message-square"></i><span>Ghi chú của khách hàng về đơn hàng</span></h4>' +
+      `      <p class="shipper-notes__sub">Gửi yêu cầu, lưu ý giao nhận hoặc phản hồi về đơn ${esc(order.code)} trực tiếp cho cửa hàng.</p>` +
       '    </div>' +
       `    <span class="shipper-notes__count" id="shipperNotesCount">${comments.length} ghi chú</span>` +
       '  </div>' +
       `  <div class="shipper-notes__list" id="shipperCommentsList">${listHtml}</div>` +
       `  <form class="shipper-note-form" id="shipperNoteForm" data-order-id="${order.id}" data-order-code="${esc(order.code)}" novalidate>` +
-      '    <span class="shipper-note-form__heading">Gửi báo cáo / ghi chú mới đến Admin</span>' +
+      '    <span class="shipper-note-form__heading">Thêm ghi chú mới về đơn hàng</span>' +
       '    <div class="form-grid-2">' +
-      '      <div class="form-field"><label for="shipperNameInput">Tên shipper</label>' +
-      `        <input type="text" id="shipperNameInput" value="${esc(identity.shipperName || '')}" placeholder="Ví dụ: Trần Quốc Huy" required /></div>` +
-      '      <div class="form-field"><label for="shipperCodeInput">Mã shipper</label>' +
-      `        <input type="text" id="shipperCodeInput" value="${esc(identity.shipperCode || '')}" placeholder="Ví dụ: SHP-042" /></div>` +
-      '      <div class="form-field"><label for="shipperCategorySelect">Phân loại báo cáo</label>' +
+      '      <div class="form-field"><label for="shipperCategorySelect">Loại ghi chú</label>' +
       '        <select id="shipperCategorySelect">' +
-      '          <option value="update">Cập nhật giao hàng</option><option value="delay">Trễ hẹn / Đổi lịch</option>' +
-      '          <option value="unreachable">Không liên lạc được khách</option><option value="issue">Sự cố hàng hóa / Địa chỉ</option>' +
-      '          <option value="completed">Báo cáo hoàn tất</option></select></div>' +
+      '          <option value="update">Thay đổi thông tin</option><option value="delay">Hẹn lại giờ giao</option>' +
+      '          <option value="unreachable">Cập nhật liên hệ</option><option value="issue">Vấn đề đơn hàng / Địa chỉ</option>' +
+      '          <option value="completed">Phản hồi sau nhận hàng</option></select></div>' +
       '      <div class="form-field"><label for="shipperPrioritySelect">Mức độ ưu tiên</label>' +
-      '        <select id="shipperPrioritySelect"><option value="normal">Bình thường</option><option value="urgent">Khẩn cấp (Cần Admin xử lý ngay)</option></select></div>' +
+      '        <select id="shipperPrioritySelect"><option value="normal">Bình thường</option><option value="urgent">Cần gấp (Ưu tiên xử lý)</option></select></div>' +
       '    </div>' +
-      '    <div class="form-field"><label for="shipperMessageInput">Nội dung gửi Admin</label>' +
-      '      <textarea id="shipperMessageInput" maxlength="500" placeholder="Nhập tình trạng giao hàng, lý do hẹn lại hoặc vấn đề cần Admin hỗ trợ..." required></textarea></div>' +
+      '    <div class="form-field"><label for="shipperMessageInput">Nội dung ghi chú</label>' +
+      '      <textarea id="shipperMessageInput" maxlength="500" placeholder="Nhập yêu cầu đổi giờ giao, lưu ý địa chỉ hoặc phản hồi về đơn hàng..." required></textarea></div>' +
       '    <div class="shipper-note-form__bottom">' +
       '      <span class="shipper-note-form__hint" id="shipperCharCount">0 / 500 ký tự · Lưu trực tiếp vào PostgreSQL</span>' +
-      '      <button type="submit" class="account-btn-primary"><i data-lucide="send"></i><span>Gửi đến Admin</span></button>' +
+      '      <button type="submit" class="account-btn-primary"><i data-lucide="send"></i><span>Gửi ghi chú</span></button>' +
       '    </div>' +
       '  </form>' +
       '</section>'
@@ -589,7 +585,7 @@ import {
           order.shipperComments = (order.shipperComments || []).filter((c) => String(c.id) !== String(commentId));
           renderShipperCommentsList(order);
           renderOrders();
-          showToast('Đã xóa ghi chú shipper.');
+          showToast('Đã xóa ghi chú.');
         } catch (err) {
           showToast(err.message);
         }
@@ -697,42 +693,39 @@ import {
 
       const orderId = form.getAttribute('data-order-id');
       const orderCode = form.getAttribute('data-order-code');
-      const shipperName = ($('shipperNameInput').value || '').trim();
-      const shipperCode = ($('shipperCodeInput').value || '').trim();
+      const orderObj = state.orders.find((o) => String(o.id) === String(orderId));
+      const customerName =
+        (state.profile && (state.profile.fullName || state.profile.name)) ||
+        (orderObj && orderObj.customerName) ||
+        'Khách hàng';
+      const customerCode = (state.profile && state.profile.customerCode) || '';
       const category = $('shipperCategorySelect').value || 'update';
       const priority = $('shipperPrioritySelect').value || 'normal';
       const message = ($('shipperMessageInput').value || '').trim();
 
-      if (!shipperName) {
-        showToast('Vui lòng nhập tên shipper.');
-        $('shipperNameInput').focus();
-        return;
-      }
       if (!message) {
-        showToast('Vui lòng nhập nội dung ghi chú gửi đến Admin.');
+        showToast('Vui lòng nhập nội dung ghi chú về đơn hàng.');
         $('shipperMessageInput').focus();
         return;
       }
 
       try {
         const created = await addShipperComment(orderId, {
-          shipperName,
-          shipperCode,
+          shipperName: customerName,
+          shipperCode: customerCode,
           category,
           priority,
           message
         });
-        state.shipperIdentity = { shipperName, shipperCode };
-        const order = state.orders.find((o) => String(o.id) === String(orderId));
-        if (order) {
-          order.shipperComments = [created, ...(order.shipperComments || [])];
-          renderShipperCommentsList(order);
+        if (orderObj) {
+          orderObj.shipperComments = [created, ...(orderObj.shipperComments || [])];
+          renderShipperCommentsList(orderObj);
         }
         $('shipperMessageInput').value = '';
         if ($('shipperCharCount')) $('shipperCharCount').textContent = '0 / 500 ký tự · Lưu trực tiếp vào PostgreSQL';
         renderOrders();
         refreshIcons();
-        showToast(`Đã gửi ghi chú từ shipper tới Admin cho đơn ${orderCode}.`);
+        showToast(`Đã gửi ghi chú về đơn ${orderCode}.`);
       } catch (err) {
         showToast(err.message);
       }
