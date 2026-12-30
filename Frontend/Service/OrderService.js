@@ -90,3 +90,11 @@ export async function bulkDeleteOrders(ids) {
     auth: true
   });
 }
+
+export async function acknowledgeOrderNote(idOrCode, commentId) {
+  const res = await apiRequest(
+    `/orders/${encodeURIComponent(idOrCode)}/shipper-comments/${encodeURIComponent(commentId)}/acknowledge`,
+    { method: 'PATCH', auth: true }
+  );
+  return res.data;
+}

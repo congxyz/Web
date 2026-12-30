@@ -2,7 +2,8 @@
 import {
   listAdminOrders,
   bulkUpdateOrderStatus,
-  bulkDeleteOrders
+  bulkDeleteOrders,
+  acknowledgeOrderNote
 } from '../../Service/OrderService.js';
 import { getStoredUser, getToken } from '../../Service/UserService.js';
 
@@ -51,6 +52,21 @@ import { getStoredUser, getToken } from '../../Service/UserService.js';
 
   const calcOrderQty = (order) =>
     (order.items || []).reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+
+  const NOTE_CATEGORY_LABELS = {
+    update: 'Thay đổi thông tin',
+    delay: 'Hẹn lại giờ giao',
+    unreachable: 'Cập nhật liên hệ',
+    issue: 'Vấn đề đơn hàng / Địa chỉ',
+    completed: 'Phản hồi sau nhận hàng'
+  };
+
+  function formatDateTimeVi(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} · ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  }
 
   function formatDateVi(isoDate) {
     if (!isoDate) return '—';
@@ -219,6 +235,13 @@ import { getStoredUser, getToken } from '../../Service/UserService.js';
                 <div class="customer-stack">
                   <span class="customer-name">${esc(order.customerName)}</span>
                   <span class="customer-email">${esc(order.email)}</span>
+                  ${(() => {
+                    const notes = order.shipperComments || [];
+                    const hasPending = notes.some((n) => n.adminStatus !== 'acknowledged');
+                    const totalNotes = notes.length + (order.addressNote ? 1 : 0);
+                    if (totalNotes === 0) return '';
+                    return `<span class="order-note-pill${hasPending ? ' order-note-pill--pending' : ''}"><i data-lucide="message-square"></i>${totalNotes} ghi chú</span>`;
+                  })()}
                 </div>
               </td>
               <td class="date-cell">${formatDateVi(order.date)}</td>
@@ -426,11 +449,44 @@ import { getStoredUser, getToken } from '../../Service/UserService.js';
       )
       .join('');
 
+    const customerNotes = order.shipperComments || [];
+    const notesHtml =
+      customerNotes.length === 0
+        ? '<div class="admin-notes-empty">Khách hàng chưa gửi thêm ghi chú nào cho đơn hàng này.</div>'
+        : `<div class="admin-notes-list">${customerNotes
+            .map((note) => {
+              const catLabel = NOTE_CATEGORY_LABELS[note.category] || 'Ghi chú đơn hàng';
+              const isAck = note.adminStatus === 'acknowledged';
+              const isUrgent = note.priority === 'urgent';
+              return `
+                <article class="admin-note-card${isUrgent ? ' admin-note-card--urgent' : ''}">
+                  <div class="admin-note-top">
+                    <span class="admin-note-author">${esc(note.shipperName || order.customerName)}</span>
+                    <div class="admin-note-badges">
+                      <span class="status-badge info">${esc(catLabel)}</span>
+                      ${isUrgent ? '<span class="status-badge warning">Cần gấp</span>' : ''}
+                      <span class="status-badge ${isAck ? 'success' : 'warning'}">${isAck ? 'Đã tiếp nhận' : 'Chờ xử lý'}</span>
+                    </div>
+                  </div>
+                  <p class="admin-note-message">${esc(note.message)}</p>
+                  <div class="admin-note-foot">
+                    <span>${esc(formatDateTimeVi(note.createdAt) || 'Vừa xong')}</span>
+                    ${
+                      isAck
+                        ? ''
+                        : `<button type="button" class="admin-note-ack-btn" data-ack-note-id="${esc(note.id)}" data-ack-order-code="${esc(order.code)}">Đánh dấu đã tiếp nhận</button>`
+                    }
+                  </div>
+                </article>`;
+            })
+            .join('')}</div>`;
+
     $('detailModalBody').innerHTML = `
       <div class="detail-grid">
         <div class="detail-item"><span>Người mua</span><strong>${esc(order.customerName)}</strong></div>
         <div class="detail-item"><span>Liên hệ</span><strong>${esc(order.phone || '—')} · ${esc(order.email)}</strong></div>
         <div class="detail-item"><span>Địa chỉ giao hàng</span><strong>${esc(order.address || '—')}</strong></div>
+        <div class="detail-item"><span>Ghi chú lúc đặt hàng</span><strong>${esc(order.addressNote || 'Không có')}</strong></div>
         <div class="detail-item"><span>Phương thức giao hàng</span><strong>${esc(order.deliveryMethod)} (${order.shippingFee > 0 ? money(order.shippingFee) : 'Miễn phí'})</strong></div>
         <div class="detail-item"><span>Hình thức &amp; trạng thái thanh toán</span><strong>${esc(order.paymentMethod)} · <span class="status-badge ${payMeta.badgeClass}">${payMeta.label}</span></strong></div>
         <div class="detail-item"><span>Trạng thái vận chuyển</span><strong><span class="status-badge ${ordMeta.badgeClass}">${ordMeta.label}</span></strong></div>
@@ -445,6 +501,13 @@ import { getStoredUser, getToken } from '../../Service/UserService.js';
       <div class="detail-total-row">
         <span>Tổng giá trị đơn hàng (đã gồm VAT)</span>
         <span>${money(calcOrderTotal(order))}</span>
+      </div>
+      <div class="admin-notes-section">
+        <div class="admin-notes-head">
+          <span class="admin-notes-title"><i data-lucide="message-square"></i>Ghi chú của khách hàng về đơn hàng</span>
+          <span class="admin-notes-count">${customerNotes.length} ghi chú</span>
+        </div>
+        ${notesHtml}
       </div>`;
 
     const cancelBtn = $('modalCancelOrderBtn');
@@ -735,6 +798,27 @@ import { getStoredUser, getToken } from '../../Service/UserService.js';
     });
 
     $('exportOrdersBtn')?.addEventListener('click', exportOrdersCsv);
+
+    $('detailModalBody')?.addEventListener('click', async (e) => {
+      const ackBtn = e.target.closest('[data-ack-note-id]');
+      if (!ackBtn) return;
+      const noteId = ackBtn.getAttribute('data-ack-note-id');
+      const orderCode = ackBtn.getAttribute('data-ack-order-code');
+      ackBtn.disabled = true;
+      try {
+        await acknowledgeOrderNote(orderCode, noteId);
+        const order = orders.find((o) => o.code === orderCode);
+        if (order && Array.isArray(order.shipperComments)) {
+          const targetNote = order.shipperComments.find((n) => String(n.id) === String(noteId));
+          if (targetNote) targetNote.adminStatus = 'acknowledged';
+        }
+        openDetailModal(orderCode);
+        showToast('Đã đánh dấu tiếp nhận ghi chú của khách hàng.');
+      } catch (err) {
+        ackBtn.disabled = false;
+        showToast(err.message || 'Không thể cập nhật trạng thái ghi chú.');
+      }
+    });
 
     $('closeDetailModalBtn')?.addEventListener('click', closeDetailModal);
     $('orderDetailModal')?.addEventListener('click', (e) => {
