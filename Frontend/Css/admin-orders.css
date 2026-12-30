@@ -704,6 +704,145 @@
   display: none !important;
 }
 
+/* ---------- Customer Order Notes ---------- */
+.order-note-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--primary-soft);
+  color: var(--primary);
+  width: fit-content;
+}
+
+.order-note-pill--pending {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.order-note-pill svg {
+  width: 11px;
+  height: 11px;
+}
+
+.admin-notes-section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.admin-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.admin-notes-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.admin-notes-title svg {
+  width: 15px;
+  height: 15px;
+  color: var(--primary);
+}
+
+.admin-notes-count {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.admin-notes-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--bg-page);
+  border: 1px dashed var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.admin-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-note-card {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.admin-note-card--urgent {
+  border-color: #F59E0B;
+  background: #FFFBEB;
+}
+
+.admin-note-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.admin-note-author {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.admin-note-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-note-message {
+  font-size: 12px;
+  color: var(--text-main);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.admin-note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.admin-note-ack-btn {
+  border: 1px solid var(--primary);
+  background: var(--bg-surface);
+  color: var(--primary);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-note-ack-btn:hover {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 720px) {
   .detail-grid,
